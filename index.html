@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ngân Hàng Đề Thi Toán Cấp 1 - 2 - 3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .bubble-btn { transition: all 0.15s ease; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-blue-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('list')">
+        <div class="bg-white text-blue-700 w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xl shadow">
+          <i class="fa-solid fa-square-root-variable"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">KHO ĐỀ TOÁN TRỰC TUYẾN</h1>
+          <p class="text-xs text-blue-200">Luyện đề Cấp 1 • Cấp 2 • Cấp 3 & Tài liệu Word/PDF</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchView('list')" id="nav-list-btn" class="px-3 py-2 rounded-lg bg-blue-800 hover:bg-blue-900 text-sm font-medium flex items-center gap-2 transition">
+          <i class="fa-solid fa-book-open"></i> <span class="hidden sm:inline">Danh sách đề</span>
+        </button>
+        <button type="button" onclick="openUploadModal()" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-bold flex items-center gap-2 shadow transition">
+          <i class="fa-solid fa-cloud-arrow-up"></i> <span>Đăng đề mới</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- VIEW 1: DANH SÁCH ĐỀ THI -->
+    <div id="view-list">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cấp học</label>
+            <select id="filter-level" onchange="handleLevelChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+              <option value="ALL">Tất cả các cấp</option>
+              <option value="Cấp 1">Cấp 1 (Tiểu học)</option>
+              <option value="Cấp 2">Cấp 2 (THCS)</option>
+              <option value="Cấp 3">Cấp 3 (THPT)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Khối lớp</label>
+            <select id="filter-grade" onchange="renderExamList()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+              <option value="ALL">Tất cả các lớp</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tìm kiếm đề thi</label>
+            <div class="relative">
+              <input type="text" id="filter-search" oninput="renderExamList()" placeholder="Nhập tên đề, chuyên đề, học kỳ..." class="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="loading-state" class="text-center py-12">
+        <i class="fa-solid fa-circle-notch fa-spin text-3xl text-blue-600 mb-3"></i>
+        <p class="text-slate-500 text-sm">Đang đồng bộ danh sách đề thi từ Google Drive...</p>
+      </div>
+
+      <div id="exam-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 hidden"></div>
+
+      <div id="empty-state" class="hidden text-center py-12 bg-white rounded-xl border border-dashed border-slate-300">
+        <i class="fa-regular fa-folder-open text-4xl text-slate-300 mb-2"></i>
+        <p class="text-slate-500">Không tìm thấy đề thi nào phù hợp với bộ lọc.</p>
+      </div>
+    </div>
+
+    <!-- VIEW 2: PHÒNG THI & XEM ĐỀ -->
+    <div id="view-exam" class="hidden">
+      <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="exitExam()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại
+          </button>
+          <div>
+            <span id="exam-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700"></span>
+            <h2 id="exam-title" class="font-bold text-base sm:text-lg text-slate-800"></h2>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="timer-box" class="bg-rose-50 border border-rose-200 text-rose-700 px-3 py-1.5 rounded-lg font-mono font-bold text-base flex items-center gap-2">
+            <i class="fa-regular fa-clock"></i> <span id="timer-display">45:00</span>
+          </div>
+          <a id="btn-download-exam" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Tải Đề</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[70vh] lg:h-[78vh]">
+          <div class="bg-slate-100 px-4 py-2 border-b border-slate-200 flex justify-between items-center text-xs text-slate-600">
+            <span id="viewer-filename" class="font-medium truncate"></span>
+            <span>Nếu không hiện đề, hãy bấm nút <b>Tải Đề</b> góc trên</span>
+          </div>
+          <iframe id="pdf-viewer" class="w-full flex-1 border-0" src=""></iframe>
+          <div id="word-notice" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center">
+            <i class="fa-solid fa-file-word text-5xl text-blue-600 mb-3"></i>
+            <h3 class="font-bold text-lg mb-1">Đề thi định dạng Microsoft Word (.doc/.docx)</h3>
+            <p class="text-sm text-slate-500 max-w-md mb-4">Trình duyệt không hỗ trợ xem trực tiếp file Word. Vui lòng tải file về máy để xem đề và điền đáp án vào phiếu bên cạnh.</p>
+            <a id="word-download-fallback" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+              <i class="fa-solid fa-download mr-1"></i> Tải file Word về máy
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-[70vh] lg:h-[78vh]">
+          <div class="p-3 bg-blue-50 border-b border-blue-100 flex justify-between items-center">
+            <h3 class="font-bold text-blue-900 text-sm"><i class="fa-solid fa-list-check mr-1"></i> PHIẾU TRẢ LỜI</h3>
+            <span id="answered-count" class="text-xs font-semibold text-blue-700">Đã chọn: 0/0</span>
+          </div>
+
+          <div id="result-box" class="hidden p-4 bg-emerald-50 border-b border-emerald-200 text-center">
+            <div class="text-xs uppercase font-bold text-emerald-700">Kết quả bài làm</div>
+            <div id="score-display" class="text-3xl font-extrabold text-emerald-800 my-1">8.5 / 10</div>
+            <div id="correct-detail" class="text-xs text-emerald-700 mb-3">Đúng 17 / 20 câu</div>
+            <a id="btn-download-answer" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-2 px-3 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-lg text-sm inline-flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-file-circle-check"></i> Tải File Đáp Án Chi Tiết
+            </a>
+          </div>
+
+          <div id="answer-sheet" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+
+          <div class="p-3 border-t border-slate-200 bg-slate-50">
+            <button type="button" id="btn-submit-exam" onclick="submitExam()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow transition">
+              NỘP BÀI & CHẤM ĐIỂM
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL UPLOAD ĐỀ THI -->
+  <div id="upload-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="p-4 border-b border-slate-200 flex justify-between items-center sticky top-0 bg-white">
+        <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-2"></i>Đăng Đề Thi Lên Google Drive</h3>
+        <button type="button" onclick="closeUploadModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+
+      <form id="upload-form" onsubmit="handleUpload(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mã PIN Quản Trị *</label>
+          <input type="password" id="up-pin" required placeholder="Nhập mã PIN quản trị" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Cấp học *</label>
+            <select id="up-level" onchange="updateUploadGrades()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="Cấp 1">Cấp 1</option>
+              <option value="Cấp 2">Cấp 2</option>
+              <option value="Cấp 3" selected>Cấp 3</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Lớp *</label>
+            <select id="up-grade" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tên đề thi *</label>
+          <input type="text" id="up-title" required placeholder="VD: Đề kiểm tra giữa HK1 Toán 12 - Chuyên đề Hàm số" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian (phút)</label>
+            <input type="number" id="up-duration" value="45" min="5" max="180" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Chuỗi đáp án trắc nghiệm</label>
+            <input type="text" id="up-key" placeholder="VD: ABCDABCDAB (để trống nếu tự luận)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase">
+          </div>
+        </div>
+
+        <div class="p-3 bg-blue-50 rounded-lg border border-blue-100">
+          <label class="block text-xs font-bold text-blue-900 mb-1">1. File Đề Thi (PDF hoặc Word) *</label>
+          <input type="file" id="up-exam-file" required accept=".pdf,.doc,.docx" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700">
+        </div>
+
+        <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-100">
+          <label class="block text-xs font-bold text-emerald-900 mb-1">2. File Đáp Án / Lời Giải (PDF hoặc Word - Tùy chọn)</label>
+          <input type="file" id="up-answer-file" accept=".pdf,.doc,.docx" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700">
+        </div>
+
+        <div id="upload-status" class="hidden text-center text-sm font-medium py-2 rounded-lg"></div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">Hủy</button>
+          <button type="submit" id="btn-submit-upload" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow">
+            Tải Lên Drive
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyGGscx68ACFiPpMzOboGo5QbzqcCFY7MlR2aUM4XyVtJgZGeQ8hiCvy8EOwxW6fWHJ/exec";
+
+    const GRADE_MAP = {
+      "Cấp 1": ["Lớp 1", "Lớp 2", "Lớp 3", "Lớp 4", "Lớp 5"],
+      "Cấp 2": ["Lớp 6", "Lớp 7", "Lớp 8", "Lớp 9"],
+      "Cấp 3": ["Lớp 10", "Lớp 11", "Lớp 12"]
+    };
+
+    let allExams = [];
+    let currentExam = null;
+    let userAnswers = {};
+    let timerInterval = null;
+    let isSubmitted = false;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function extractDriveFileId(url) {
+      if (!url) return "";
+      const byParam = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (byParam) return byParam[1];
+      const byPath = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      return byPath ? byPath[1] : "";
+    }
+
+    window.onload = () => {
+      handleLevelChange();
+      updateUploadGrades();
+      fetchExams();
+    };
+
+    async function fetchExams() {
+      const loadingEl = document.getElementById("loading-state");
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=getExams`, { cache: "no-store" });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        allExams = Array.isArray(data) ? data : [];
+        loadingEl.classList.add("hidden");
+        renderExamList();
+      } catch (err) {
+        loadingEl.innerHTML = `<p class="text-rose-600 text-sm">Lỗi kết nối Google Drive: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    function handleLevelChange() {
+      const level = document.getElementById("filter-level").value;
+      const gradeSelect = document.getElementById("filter-grade");
+      gradeSelect.innerHTML = `<option value="ALL">Tất cả các lớp</option>`;
+
+      const grades = level === "ALL"
+        ? [...GRADE_MAP["Cấp 1"], ...GRADE_MAP["Cấp 2"], ...GRADE_MAP["Cấp 3"]]
+        : GRADE_MAP[level];
+
+      grades.forEach(g => {
+        gradeSelect.innerHTML += `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`;
+      });
+      renderExamList();
+    }
+
+    function updateUploadGrades() {
+      const level = document.getElementById("up-level").value;
+      const gradeSelect = document.getElementById("up-grade");
+      gradeSelect.innerHTML = "";
+      GRADE_MAP[level].forEach(g => {
+        gradeSelect.innerHTML += `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`;
+      });
+    }
+
+    function renderExamList() {
+      const level = document.getElementById("filter-level").value;
+      const grade = document.getElementById("filter-grade").value;
+      const keyword = document.getElementById("filter-search").value.toLowerCase().trim();
+
+      const filtered = allExams.filter(item => {
+        const matchLevel = level === "ALL" || item.level === level;
+        const matchGrade = grade === "ALL" || item.grade === grade;
+        const matchKey = !keyword || String(item.title || "").toLowerCase().includes(keyword);
+        return matchLevel && matchGrade && matchKey;
+      });
+
+      const grid = document.getElementById("exam-grid");
+      const empty = document.getElementById("empty-state");
+
+      if (filtered.length === 0) {
+        grid.classList.add("hidden");
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.classList.remove("hidden");
+      grid.innerHTML = filtered.map(exam => {
+        const fileName = String(exam.examFileName || "");
+        const isPdf = fileName.toLowerCase().endsWith(".pdf");
+        const cleanKey = String(exam.answerKey || "").replace(/[^A-Da-d]/g, "");
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">${escapeHtml(exam.level)} • ${escapeHtml(exam.grade)}</span>
+                <span class="text-xs font-medium text-slate-500"><i class="fa-regular fa-clock mr-1"></i>${Number(exam.duration) || 45} phút</span>
+              </div>
+              <h3 class="font-bold text-slate-800 text-base mb-2 line-clamp-2">${escapeHtml(exam.title)}</h3>
+              <div class="flex flex-wrap gap-2 text-xs text-slate-500 mb-4">
+                <span class="bg-slate-100 px-2 py-1 rounded">
+                  <i class="fa-solid ${isPdf ? 'fa-file-pdf text-rose-500' : 'fa-file-word text-blue-600'} mr-1"></i>
+                  ${isPdf ? 'File PDF' : 'File Word'}
+                </span>
+                ${cleanKey.length > 0
+                  ? `<span class="bg-emerald-50 text-emerald-700 px-2 py-1 rounded font-medium">${cleanKey.length} câu trắc nghiệm</span>`
+                  : `<span class="bg-amber-50 text-amber-700 px-2 py-1 rounded">Đề tự luận / Xem file</span>`}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+              <button type="button" onclick="startExam('${escapeHtml(exam.id)}')" class="col-span-2 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Vào Làm Bài / Xem Đề
+              </button>
+              <a href="${escapeHtml(exam.examFileUrl || '#')}" target="_blank" rel="noopener noreferrer" class="py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium text-center">
+                <i class="fa-solid fa-download mr-1"></i> Tải Đề
+              </a>
+              ${exam.answerFileUrl
+                ? `<a href="${escapeHtml(exam.answerFileUrl)}" target="_blank" rel="noopener noreferrer" class="py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-medium text-center">
+                    <i class="fa-solid fa-key mr-1"></i> Tải Đáp Án
+                  </a>`
+                : `<span class="py-1.5 bg-slate-50 text-slate-400 rounded-lg text-xs text-center cursor-not-allowed">Chưa có file ĐA</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startExam(examId) {
+      currentExam = allExams.find(e => e.id === examId);
+      if (!currentExam) return;
+
+      isSubmitted = false;
+      userAnswers = {};
+      document.getElementById("result-box").classList.add("hidden");
+      document.getElementById("btn-submit-exam").classList.remove("hidden");
+
+      document.getElementById("exam-badge").innerText = `${currentExam.level} - ${currentExam.grade}`;
+      document.getElementById("exam-title").innerText = currentExam.title;
+      document.getElementById("viewer-filename").innerText = currentExam.examFileName || "";
+      document.getElementById("btn-download-exam").href = currentExam.examFileUrl || "#";
+
+      const fileId = extractDriveFileId(currentExam.examFileUrl);
+      const isPdf = String(currentExam.examFileName || "").toLowerCase().endsWith(".pdf");
+      const pdfViewer = document.getElementById("pdf-viewer");
+      const wordNotice = document.getElementById("word-notice");
+
+      if (isPdf && fileId) {
+        pdfViewer.src = `https://drive.google.com/file/d/${fileId}/preview`;
+        pdfViewer.classList.remove("hidden");
+        wordNotice.classList.add("hidden");
+      } else {
+        pdfViewer.src = "";
+        pdfViewer.classList.add("hidden");
+        wordNotice.classList.remove("hidden");
+        document.getElementById("word-download-fallback").href = currentExam.examFileUrl || "#";
+      }
+
+      renderAnswerSheet();
+      startTimer((Number(currentExam.duration) || 45) * 60);
+      switchView("exam");
+    }
+
+    function renderAnswerSheet() {
+      const cleanKey = String(currentExam.answerKey || "").toUpperCase().replace(/[^A-D]/g, "");
+      const sheet = document.getElementById("answer-sheet");
+      const totalQ = cleanKey.length;
+
+      document.getElementById("answered-count").innerText = `Đã chọn: 0/${totalQ}`;
+
+      if (totalQ === 0) {
+        sheet.innerHTML = `
+          <div class="text-center py-8 px-3 text-slate-500 text-sm">
+            <i class="fa-solid fa-file-lines text-3xl text-slate-300 mb-2"></i>
+            <p>Đề này không cấu hình đáp án trắc nghiệm tự động.</p>
+            <p class="text-xs mt-1">Bạn hãy giải trực tiếp ra giấy và tải file đáp án để đối chiếu.</p>
+            ${currentExam.answerFileUrl
+              ? `<a href="${escapeHtml(currentExam.answerFileUrl)}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block px-4 py-2 bg-emerald-600 text-white rounded-lg font-medium text-xs">Tải File Đáp Án Ngay</a>`
+              : ''}
+          </div>`;
+        document.getElementById("btn-submit-exam").classList.add("hidden");
+        return;
+      }
+
+      let html = "";
+      for (let i = 0; i < totalQ; i++) {
+        const qNum = i + 1;
+        html += `
+          <div id="q-row-${qNum}" class="flex items-center justify-between p-2 rounded-lg border border-slate-100 bg-slate-50/70">
+            <span class="font-bold text-xs text-slate-700 w-14">Câu ${qNum}:</span>
+            <div class="flex gap-2">
+              ${["A", "B", "C", "D"].map(opt => `
+                <button type="button" onclick="selectOption(${qNum}, '${opt}')" id="btn-${qNum}-${opt}"
+                  class="bubble-btn w-8 h-8 rounded-full border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-blue-500">
+                  ${opt}
+                </button>
+              `).join("")}
+            </div>
+            <span id="status-${qNum}" class="w-6 text-right text-xs font-bold"></span>
+          </div>
+        `;
+      }
+      sheet.innerHTML = html;
+    }
+
+    function selectOption(qNum, opt) {
+      if (isSubmitted) return;
+      userAnswers[qNum] = opt;
+
+      ["A", "B", "C", "D"].forEach(o => {
+        const btn = document.getElementById(`btn-${qNum}-${o}`);
+        if (!btn) return;
+        btn.className = o === opt
+          ? "bubble-btn w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold shadow-sm"
+          : "bubble-btn w-8 h-8 rounded-full border border-slate-300 bg-white text-xs font-bold text-slate-700";
+      });
+
+      const cleanKey = String(currentExam.answerKey || "").toUpperCase().replace(/[^A-D]/g, "");
+      document.getElementById("answered-count").innerText = `Đã chọn: ${Object.keys(userAnswers).length}/${cleanKey.length}`;
+    }
+
+    function submitExam() {
+      if (isSubmitted || !currentExam) return;
+      const cleanKey = String(currentExam.answerKey || "").toUpperCase().replace(/[^A-D]/g, "");
+      if (cleanKey.length === 0) return;
+
+      isSubmitted = true;
+      clearInterval(timerInterval);
+
+      let correctCount = 0;
+
+      for (let i = 0; i < cleanKey.length; i++) {
+        const qNum = i + 1;
+        const rightAns = cleanKey[i];
+        const userAns = userAnswers[qNum];
+        const statusEl = document.getElementById(`status-${qNum}`);
+
+        if (userAns === rightAns) {
+          correctCount++;
+          if (statusEl) statusEl.innerHTML = `<i class="fa-solid fa-check text-emerald-600"></i>`;
+          document.getElementById(`btn-${qNum}-${rightAns}`).className = "w-8 h-8 rounded-full bg-emerald-600 text-white text-xs font-bold";
+        } else {
+          if (statusEl) statusEl.innerHTML = `<i class="fa-solid fa-xmark text-rose-600"></i>`;
+          if (userAns) {
+            document.getElementById(`btn-${qNum}-${userAns}`).className = "w-8 h-8 rounded-full bg-rose-600 text-white text-xs font-bold";
+          }
+          document.getElementById(`btn-${qNum}-${rightAns}`).className = "w-8 h-8 rounded-full border-2 border-emerald-600 bg-emerald-50 text-emerald-700 text-xs font-bold";
+        }
+      }
+
+      const score = ((correctCount / cleanKey.length) * 10).toFixed(2);
+      document.getElementById("score-display").innerText = `${score} / 10 điểm`;
+      document.getElementById("correct-detail").innerText = `Chính xác ${correctCount} / ${cleanKey.length} câu`;
+      document.getElementById("result-box").classList.remove("hidden");
+      document.getElementById("btn-submit-exam").classList.add("hidden");
+
+      if (currentExam.answerFileUrl) {
+        const ansBtn = document.getElementById("btn-download-answer");
+        ansBtn.href = currentExam.answerFileUrl;
+        ansBtn.classList.remove("hidden");
+      }
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      let remaining = seconds;
+      updateTimerText(remaining);
+
+      timerInterval = setInterval(() => {
+        remaining--;
+        updateTimerText(remaining);
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          alert("Đã hết thời gian làm bài! Hệ thống tự động nộp bài.");
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerText(sec) {
+      const safeSec = Math.max(0, sec);
+      const m = Math.floor(safeSec / 60).toString().padStart(2, "0");
+      const s = (safeSec % 60).toString().padStart(2, "0");
+      document.getElementById("timer-display").innerText = `${m}:${s}`;
+    }
+
+    function exitExam() {
+      clearInterval(timerInterval);
+      document.getElementById("pdf-viewer").src = "";
+      switchView("list");
+    }
+
+    function switchView(viewName) {
+      document.getElementById("view-list").classList.toggle("hidden", viewName !== "list");
+      document.getElementById("view-exam").classList.toggle("hidden", viewName !== "exam");
+    }
+
+    function openUploadModal() {
+      document.getElementById("upload-modal").classList.remove("hidden");
+      document.getElementById("upload-status").classList.add("hidden");
+    }
+
+    function closeUploadModal() {
+      document.getElementById("upload-modal").classList.add("hidden");
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parts = String(reader.result || "").split(",");
+          resolve(parts[1] || "");
+        };
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleUpload(e) {
+      e.preventDefault();
+      const statusBox = document.getElementById("upload-status");
+      const submitBtn = document.getElementById("btn-submit-upload");
+
+      const examFile = document.getElementById("up-exam-file").files[0];
+      const answerFile = document.getElementById("up-answer-file").files[0];
+
+      if (!examFile) return;
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Đang tải lên Drive...";
+      statusBox.className = "text-center text-sm font-medium py-2 rounded-lg bg-blue-50 text-blue-700";
+      statusBox.innerText = "Đang mã hóa và đẩy file lên Google Drive, vui lòng đợi...";
+      statusBox.classList.remove("hidden");
+
+      try {
+        const examBase64 = await fileToBase64(examFile);
+        const answerBase64 = answerFile ? await fileToBase64(answerFile) : "";
+
+        const payload = {
+          action: "uploadExam",
+          pin: document.getElementById("up-pin").value.trim(),
+          level: document.getElementById("up-level").value,
+          grade: document.getElementById("up-grade").value,
+          title: document.getElementById("up-title").value.trim(),
+          duration: parseInt(document.getElementById("up-duration").value, 10) || 45,
+          answerKey: document.getElementById("up-key").value.trim().toUpperCase(),
+          examFileName: examFile.name,
+          examMimeType: examFile.type || "application/octet-stream",
+          examBase64: examBase64,
+          answerFileName: answerFile ? answerFile.name : "",
+          answerMimeType: answerFile ? (answerFile.type || "application/octet-stream") : "",
+          answerBase64: answerBase64
+        };
+
+        const response = await fetch(WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await response.text();
+        const result = JSON.parse(rawText);
+
+        if (result.status === "success") {
+          statusBox.className = "text-center text-sm font-medium py-2 rounded-lg bg-emerald-50 text-emerald-700";
+          statusBox.innerText = "Đăng đề thành công! Đang cập nhật danh sách...";
+          document.getElementById("upload-form").reset();
+          updateUploadGrades();
+          await fetchExams();
+          setTimeout(() => closeUploadModal(), 1200);
+        } else {
+          throw new Error(result.message || "Có lỗi xảy ra");
+        }
+      } catch (err) {
+        statusBox.className = "text-center text-sm font-medium py-2 rounded-lg bg-rose-50 text-rose-700";
+        statusBox.innerText = "Lỗi: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Tải Lên Drive";
+      }
+    }
+  </script>
+</body>
+</html>
