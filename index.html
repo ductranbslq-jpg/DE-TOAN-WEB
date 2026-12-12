@@ -294,6 +294,22 @@
       .header-actions { flex-wrap: wrap; } .bar-row { grid-template-columns: 90px 1fr 42px; }
     }
 
+    .sheet-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+    .viewer-card { padding: 12px; }
+    .viewer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .viewer-frame { width: 100%; height: calc(100vh - 270px); min-height: 480px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #f1f5f9; }
+    .sheet-card { position: sticky; top: 216px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .sheet-list { max-height: calc(100vh - 410px); min-height: 200px; overflow-y: auto; padding-right: 4px; }
+    .sheet-row { display: flex; align-items: center; gap: 8px; padding: 5px 4px; border-bottom: 1px dashed var(--border-color); }
+    .sn { width: 28px; font-weight: 800; font-size: 13px; color: var(--text-secondary); text-align: right; }
+    .bubble { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: #fff; font-weight: 700; cursor: pointer; }
+    .bubble.sel { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .bubble.ok { background: #059669; border-color: #059669; color: #fff; }
+    .bubble.bad { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .key-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 16px; max-height: 380px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 6px 10px; background: #fff; }
+    @media (max-width: 980px) { .sheet-layout { grid-template-columns: 1fr; } .sheet-card { position: static; } .sheet-list { max-height: none; } .viewer-frame { height: 60vh; min-height: 360px; } }
+
     /* Modals & Toast */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
@@ -586,6 +602,10 @@
       aiLoadingByAttempt: {},
       aiTestStatus: "",
       gradeFilter: "all",
+      adminMode: "file", // "file" | "json"
+      adminNumQ: 20,
+      adminKey: {},
+      adminEditId: null,
       view: "home", // "home" | "stats"
       statsTab: "history",
       hiddenBuiltin: loadFromStorage(STORAGE_KEYS.HIDDEN, [])
@@ -808,11 +828,99 @@
         if (!state.exams.some(e => e.exam_id === state.selectedExamId)) {
           state.selectedExamId = state.exams[0]?.exam_id || null;
         }
-        renderApp();
+        if (!state.session && !(state.role === "admin" && !showNotify)) renderApp();
         if (showNotify) showToast(`Đã đồng bộ ${remoteList.length} đề từ Google Drive!`);
       } catch (err) {
         if (showNotify) showToast("Lỗi đồng bộ Drive: " + err.message);
       }
+    }
+
+    function driveId(url) { const s = String(url || ""); const m = s.match(/[?&]id=([\w-]+)/) || s.match(/\/d\/([\w-]+)/); return m ? m[1] : ""; }
+    function driveEmbedUrl(u) { const id = driveId(u); return id ? `https://drive.google.com/file/d/${id}/preview` : u; }
+    function driveViewUrl(u) { const id = driveId(u); return id ? `https://drive.google.com/file/d/${id}/view` : u; }
+
+    // ----- Nhập đáp án thủ công (đề PDF/Word) -----
+    function parseQuickKey(str) {
+      const out = {}, s = String(str || "");
+      if (/\d/.test(s)) { let m; const re = /(\d+)\s*[.:\-)]?\s*([A-Da-d])/g; while ((m = re.exec(s))) out[Number(m[1])] = m[2].toUpperCase(); }
+      else { let i = 1; for (const ch of s.toUpperCase()) if ("ABCD".includes(ch)) out[i++] = ch; }
+      return out;
+    }
+    function renderKeyGrid() {
+      let html = "";
+      for (let i = 1; i <= state.adminNumQ; i++) {
+        html += `<div class="sheet-row"><span class="sn">${i}</span>${["A", "B", "C", "D"].map(k => `<button type="button" class="bubble ${state.adminKey[i] === k ? "sel" : ""}" onclick="setKey(${i}, '${k}')">${k}</button>`).join("")}</div>`;
+      }
+      return html;
+    }
+    function refreshAdminForm() {
+      const grid = document.getElementById("admKeyGrid");
+      if (!grid) return;
+      grid.innerHTML = renderKeyGrid();
+      const done = Object.keys(state.adminKey).filter(k => k <= state.adminNumQ).length;
+      document.getElementById("admKeyCount").textContent = `${done}/${state.adminNumQ} câu đã có đáp án`;
+      document.getElementById("admNumQ").value = state.adminNumQ;
+      document.getElementById("admPanelFile").style.display = state.adminMode === "file" ? "" : "none";
+      document.getElementById("admPanelJson").style.display = state.adminMode === "json" ? "" : "none";
+      document.getElementById("admModeFile").classList.toggle("active", state.adminMode === "file");
+      document.getElementById("admModeJson").classList.toggle("active", state.adminMode === "json");
+      const ex = state.adminEditId && state.exams.find(e => e.exam_id === state.adminEditId);
+      document.getElementById("admEditBadge").innerHTML = ex ? `<span class="badge badge-teal">Đang nhập đáp án cho: ${escapeHtml(ex.title)}</span> <button class="btn btn-outline btn-sm" onclick="cancelAdminEdit()">Hủy</button>` : "";
+    }
+    function setAdminMode(m) { state.adminMode = m; refreshAdminForm(); }
+    function setKey(i, k) { state.adminKey[i] = state.adminKey[i] === k ? undefined : k; if (!state.adminKey[i]) delete state.adminKey[i]; refreshAdminForm(); }
+    function onNumQChange() { state.adminNumQ = Math.min(200, Math.max(1, Number(document.getElementById("admNumQ").value) || 1)); refreshAdminForm(); }
+    function applyQuickKey() {
+      const k = parseQuickKey(document.getElementById("admQuickKey").value);
+      const max = Math.max(0, ...Object.keys(k).map(Number));
+      if (!max) return showToast("Không nhận ra đáp án. Ví dụ: ABCDABCD hoặc 1A 2B 3C.");
+      Object.assign(state.adminKey, k);
+      if (max > state.adminNumQ) state.adminNumQ = max;
+      refreshAdminForm();
+    }
+    function cancelAdminEdit() { state.adminEditId = null; state.adminKey = {}; renderApp(); }
+    function editExamKey(examId) {
+      const ex = state.exams.find(e => e.exam_id === examId); if (!ex) return;
+      state.adminEditId = examId; state.adminMode = "file"; state.adminKey = {};
+      (ex.questions || []).forEach((q, i) => { if (q.correct_answer) state.adminKey[i + 1] = String(q.correct_answer).toUpperCase(); });
+      state.adminNumQ = (ex.questions || []).length || 20;
+      state.adminTab = "manage_exams"; renderApp();
+      document.getElementById("admExamTitle").value = ex.title || "";
+      document.getElementById("admExamGrade").value = String(ex.grade).replace(/\D/g, "") || "6";
+      document.getElementById("admExamLevel").value = levelValue(document.getElementById("admExamGrade").value);
+      document.getElementById("admExamDuration").value = ex.duration_minutes || 45;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function buildSheetQuestions(n, key, per) {
+      return Array.from({ length: n }, (_, i) => ({
+        id: "q" + (i + 1), question_number: "Câu " + (i + 1), question_type: "multiple_choice",
+        content: "Chọn đáp án cho câu " + (i + 1) + " theo nội dung file đề.", score: per,
+        options: ["A", "B", "C", "D"].map(k => ({ key: k, text: "" })), correct_answer: key[i + 1], explanation: ""
+      }));
+    }
+    async function loadJsonFile(inp) {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      let p; try { p = JSON.parse(await f.text()); } catch (e) { return showToast("File JSON không hợp lệ: " + e.message); }
+      const meta = p.exam_metadata || (Array.isArray(p) ? {} : p);
+      if (meta.title) document.getElementById("admExamTitle").value = meta.title;
+      const gr = String(meta.grade || "").replace(/\D/g, "");
+      if (gr >= 1 && gr <= 12) { document.getElementById("admExamGrade").value = gr; document.getElementById("admExamLevel").value = levelValue(gr); }
+      if (meta.duration_minutes) document.getElementById("admExamDuration").value = meta.duration_minutes;
+      const qs = Array.isArray(p) ? p : p.questions;
+      const sum = document.getElementById("admJsonSummary");
+      if (qs && qs.length) {
+        const mc = qs.filter(q => q.question_type !== "essay");
+        const noAns = mc.filter(q => !q.correct_answer).length;
+        document.getElementById("admExamJsonBody").value = JSON.stringify(p, null, 2);
+        sum.className = "notice-box " + (noAns ? "notice-warning" : "notice-success");
+        sum.innerHTML = `Đã đọc <strong>${qs.length}</strong> câu (${mc.length} trắc nghiệm, ${qs.length - mc.length} tự luận). ${noAns ? `⚠️ ${noAns} câu trắc nghiệm chưa có <code>correct_answer</code>.` : "✅ Đủ đáp án cho mọi câu trắc nghiệm."}`;
+      } else if (p.answer_key) {
+        const k = Array.isArray(p.answer_key) ? Object.fromEntries(p.answer_key.map((v, i) => [i + 1, String(v).toUpperCase()])) : (typeof p.answer_key === "string" ? parseQuickKey(p.answer_key) : p.answer_key);
+        state.adminKey = {}; Object.keys(k).forEach(i => { if ("ABCD".includes(String(k[i]).toUpperCase())) state.adminKey[Number(i)] = String(k[i]).toUpperCase(); });
+        state.adminNumQ = Number(meta.num_questions) || Math.max(...Object.keys(state.adminKey).map(Number));
+        state.adminMode = "file"; refreshAdminForm();
+        return showToast(`Đã nạp đáp án ${Object.keys(state.adminKey).length} câu. Hãy chọn file đề PDF/Word rồi bấm Tải lên.`);
+      } else { sum.className = "notice-box notice-danger"; sum.textContent = "JSON cần có mảng questions (kèm correct_answer) hoặc answer_key."; }
     }
 
     function fileToBase64(file) {
@@ -830,101 +938,70 @@
       const level = document.getElementById("admExamLevel").value;
       const grade = document.getElementById("admExamGrade").value.trim() || "6";
       const duration = Number(document.getElementById("admExamDuration").value) || 45;
-      const jsonText = document.getElementById("admExamJsonBody").value.trim();
-      const examFileInput = document.getElementById("admExamFile");
-      const answerFileInput = document.getElementById("admAnswerFile");
+      const examFile = document.getElementById("admExamFile").files[0];
+      const answerFile = document.getElementById("admAnswerFile").files[0];
       const btn = document.getElementById("btnSubmitNewExam");
+      const editId = state.adminEditId;
+      const old = editId ? state.exams.find(e => e.exam_id === editId) : null;
+      if (!title) return showToast("Vui lòng nhập Tên đề thi.");
 
-      if (!title) {
-        showToast("Vui lòng nhập Tên đề thi.");
-        return;
-      }
-
-      let parsedQuestions = [];
-      let totalScore = 10;
-      if (jsonText) {
+      let questions = [], totalScore = 10, sheetOnly = false;
+      if (state.adminMode === "file") {
+        if (!state.gasUrl) return showToast("Nạp đề PDF/Word cần URL Google Apps Script (tab Cài đặt).");
+        if (!examFile && !(old && old.examFileUrl)) return showToast("Vui lòng chọn tệp đề PDF/Word.");
+        const n = state.adminNumQ, missing = [];
+        for (let i = 1; i <= n; i++) if (!state.adminKey[i]) missing.push(i);
+        if (missing.length) return showToast(`Còn ${missing.length} câu chưa có đáp án (câu ${missing.slice(0, 8).join(", ")}${missing.length > 8 ? "…" : ""}).`);
+        totalScore = Number(document.getElementById("admTotalScore").value) || 10;
+        questions = buildSheetQuestions(n, state.adminKey, Number((totalScore / n).toFixed(4)));
+        sheetOnly = true;
+      } else {
+        const jsonText = document.getElementById("admExamJsonBody").value.trim();
+        if (!jsonText) return showToast("Hãy chọn file JSON hoặc dán nội dung JSON.");
         try {
           const parsed = JSON.parse(jsonText);
-          parsedQuestions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
-          if (parsedQuestions.length > 0) {
-            totalScore = Number(parsedQuestions.reduce((s, q) => s + (Number(q.score) || 0), 0).toFixed(2)) || 10;
-          }
-        } catch (e) {
-          showToast("Dữ liệu JSON câu hỏi không hợp lệ: " + e.message);
-          return;
-        }
+          questions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+        } catch (e) { return showToast("Dữ liệu JSON không hợp lệ: " + e.message); }
+        if (!questions.length) return showToast("JSON chưa có câu hỏi nào.");
+        totalScore = Number(questions.reduce((s, q) => s + (Number(q.score) || 0), 0).toFixed(2)) || 10;
       }
 
       btn.disabled = true;
       btn.textContent = "Đang tải lên Drive & Lưu đề...";
-
       try {
-        let examBase64 = "", examFileName = "", examMimeType = "";
-        if (examFileInput.files && examFileInput.files[0]) {
-          const f = examFileInput.files[0];
-          examBase64 = await fileToBase64(f);
-          examFileName = f.name;
-          examMimeType = f.type || "application/pdf";
-        }
-
-        let answerBase64 = "", answerFileName = "", answerMimeType = "";
-        if (answerFileInput.files && answerFileInput.files[0]) {
-          const f = answerFileInput.files[0];
-          answerBase64 = await fileToBase64(f);
-          answerFileName = f.name;
-          answerMimeType = f.type || "application/pdf";
-        }
-
-        const examId = "DE_" + Date.now();
+        const enc = async f => f ? { b: await fileToBase64(f), n: f.name, t: f.type || "application/pdf" } : { b: "", n: "", t: "" };
+        const ef = await enc(examFile), af = await enc(answerFile);
+        const examId = editId || ("DE_" + Date.now());
         const examObject = {
-          exam_id: examId,
-          title: title,
-          organization: state.adminSession.adminName || "MATH NGOCDIEM",
-          subject: "Toán học",
-          level: level,
-          grade: grade,
-          duration_minutes: duration,
-          shuffle_questions: false,
-          shuffle_options: true,
-          total_score: totalScore,
-          description: `Đề ${level} - Lớp ${grade} (${parsedQuestions.length} câu trắc nghiệm/tự luận số hóa).`,
-          questions: parsedQuestions,
-          examFileName: examFileName,
-          answerFileName: answerFileName,
+          exam_id: examId, title, organization: state.adminSession.adminName || "MATH NGOCDIEM", subject: "Toán học",
+          level, grade, duration_minutes: duration, shuffle_questions: false, shuffle_options: true, total_score: totalScore,
+          description: `Đề ${level} - Lớp ${grade} (${questions.length} câu).`,
+          questions, sheet_only: sheetOnly, numQuestions: questions.length,
+          examFileUrl: old?.examFileUrl || "", examFileName: ef.n || old?.examFileName || "",
+          answerFileUrl: old?.answerFileUrl || "", answerFileName: af.n || old?.answerFileName || "",
           source: state.gasUrl ? "drive" : "local"
         };
-
         if (state.gasUrl) {
           const result = await gasPost({
-              action: "uploadExam",
-              pin: state.adminSession.pin,
-              exam_id: examId,
-              title: title,
-              level: level,
-              grade: grade,
-              duration_minutes: duration,
-              total_score: totalScore,
-              questions: parsedQuestions,
-              examPayload: examObject,
-              examFileName, examMimeType, examBase64,
-              answerFileName, answerMimeType, answerBase64
-            });
-          if (result.status !== "success") {
-            throw new Error(result.message || "Lỗi lưu lên Google Drive");
-          }
+            action: "uploadExam", pin: state.adminSession.pin, exam_id: examId, title, level, grade,
+            duration_minutes: duration, total_score: totalScore, questions, examPayload: examObject,
+            examFileUrl: examObject.examFileUrl, answerFileUrl: examObject.answerFileUrl,
+            examFileName: ef.n, examMimeType: ef.t, examBase64: ef.b,
+            answerFileName: af.n, answerMimeType: af.t, answerBase64: af.b
+          });
+          if (result.status !== "success") throw new Error(result.message || "Lỗi lưu lên Google Drive");
           Object.assign(examObject, result.data);
         }
-
+        state.exams = state.exams.filter(e => e.exam_id !== examId);
         state.exams.unshift(examObject);
         state.selectedExamId = examObject.exam_id;
+        state.adminEditId = null; state.adminKey = {};
         saveToStorage(STORAGE_KEYS.EXAMS, state.exams);
         renderApp();
-        showToast("✅ Đã thêm đề thi thành công và đồng bộ lên Google Drive!");
+        showToast(`✅ Đã nạp đề vào thư mục ${levelOfGrade(gradeKey(examObject))} / Lớp ${grade} trên Drive và web.`);
       } catch (err) {
         showToast("❌ Lỗi khi thêm đề: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "📤 Tải lên Drive & Thêm vào Web";
+        btn.disabled = false; btn.textContent = "📤 Tải lên Drive & Thêm vào Web";
       }
     }
 
@@ -1268,6 +1345,8 @@
         examId: exam.exam_id,
         examTitle: exam.title,
         mode: mode,
+        viewerUrl: (exam.sheet_only && exam.examFileUrl) ? driveEmbedUrl(exam.examFileUrl) : "",
+        viewerOpenUrl: exam.examFileUrl ? driveViewUrl(exam.examFileUrl) : "",
         questions: cloneData(exam.questions),
         answers: {},
         flagged: {},
@@ -1446,6 +1525,7 @@
     function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
     function renderApp() {
+      setTimeout(refreshAdminForm, 0);
       document.getElementById("studentBadge").textContent =
         `${state.studentProfile.name} (${state.studentProfile.className})`;
       document.getElementById("roleStudentBtn").classList.toggle("active", state.role === "student");
@@ -1489,8 +1569,9 @@
               <span><strong>${(ex.questions || []).length}</strong> câu hỏi số hóa ${ex.examFileUrl ? `• <a href="${ex.examFileUrl}" target="_blank" onclick="event.stopPropagation()">📄 Tải file đề</a>` : ""}</span>
               </div>
             <div class="mode-row">
+              ${(ex.questions || []).length ? `
               <button class="btn btn-soft btn-sm" onclick="startExam('${ex.exam_id}', 'practice')">📘 Ôn luyện · xem đáp án ngay</button>
-              <button class="btn btn-primary btn-sm" onclick="startExam('${ex.exam_id}', 'exam')">⏱️ Thi thử · ${ex.duration_minutes || 45} phút</button>
+              <button class="btn btn-primary btn-sm" onclick="startExam('${ex.exam_id}', 'exam')">⏱️ Thi thử · ${ex.duration_minutes || 45} phút</button>` : (ex.examFileUrl ? `<a class="btn btn-outline btn-sm" target="_blank" href="${driveViewUrl(ex.examFileUrl)}">📄 Xem đề (chưa có đáp án để chấm)</a>` : "")}
             </div>
           </div>
         `;
@@ -1524,7 +1605,59 @@
       `;
     }
 
+    function renderSheetPanel() {
+      const ses = state.session, ans = ses.answers;
+      const done = ses.questions.filter(q => String(ans[q.id] || "") !== "").length;
+      return `
+        <div class="sheet-head"><strong>📝 Phiếu trả lời</strong><span class="badge badge-blue">${done}/${ses.questions.length}</span></div>
+        <div class="sheet-list">${ses.questions.map((q, i) => {
+          const v = ans[q.id] || "", chk = ses.mode === "practice" && ses.checkedInPractice[q.id];
+          return `<div class="sheet-row"><span class="sn">${i + 1}</span>${["A", "B", "C", "D"].map(k => {
+            let c = v === k ? "sel" : "";
+            if (chk) { if (k === q.correct_answer) c = "ok"; else if (v === k) c = "bad"; }
+            return `<button type="button" class="bubble ${c}" onclick="pickSheet('${q.id}', '${k}')">${k}</button>`;
+          }).join("")}</div>`;
+        }).join("")}</div>
+        <div class="qgrid-legend"><span>🔵 Đã chọn</span>${ses.mode === "practice" ? "<span>🟢 Đúng</span><span>🔴 Sai</span>" : "<span>Bấm lại để bỏ chọn</span>"}</div>
+        <button class="btn btn-success" style="width:100%; margin-top:12px;" onclick="openSubmitConfirm()">Hoàn thành &amp; Nộp bài</button>`;
+    }
+    function pickSheet(qid, k) {
+      const ses = state.session;
+      ses.answers[qid] = ses.answers[qid] === k ? "" : k;
+      if (ses.mode === "practice") ses.checkedInPractice[qid] = !!ses.answers[qid];
+      const l = document.querySelector(".sheet-list"), st = l ? l.scrollTop : 0;
+      document.getElementById("sheetPanel").innerHTML = renderSheetPanel();
+      document.querySelector(".sheet-list").scrollTop = st;
+      const done = ses.questions.filter(q => String(ses.answers[q.id] || "") !== "").length, pct = Math.round(done / ses.questions.length * 100);
+      document.getElementById("sheetProgText").innerHTML = `Đã làm: <strong>${done}/${ses.questions.length}</strong> câu (${pct}%)`;
+      document.getElementById("sheetProgFill").style.width = pct + "%";
+    }
+    function renderSheetSession() {
+      const ses = state.session, total = ses.questions.length;
+      const done = ses.questions.filter(q => String(ses.answers[q.id] || "") !== "").length, pct = Math.round(done / total * 100);
+      return `
+        <div class="exam-sticky-bar">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div><strong>${escapeHtml(ses.examTitle)}</strong>
+              <div id="sheetProgText" style="font-size:12.5px; color:var(--text-secondary);">Đã làm: <strong>${done}/${total}</strong> câu (${pct}%)</div></div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${ses.mode === "exam" ? `<div id="timerDisplay" class="timer-box">${formatClock(ses.remainingSec)}</div>` : '<span class="badge badge-teal">Ôn luyện</span>'}
+              <button class="btn btn-success btn-sm" onclick="openSubmitConfirm()">Nộp bài</button>
+            </div>
+          </div>
+          <div class="progress-track"><div id="sheetProgFill" class="progress-fill" style="width:${pct}%;"></div></div>
+        </div>
+        <div class="sheet-layout">
+          <div class="card viewer-card">
+            <div class="viewer-head"><strong>📄 Đề thi (từ Google Drive)</strong><a class="btn btn-outline btn-sm" target="_blank" href="${ses.viewerOpenUrl}">Mở tab mới ↗</a></div>
+            <iframe class="viewer-frame" src="${ses.viewerUrl}" allow="autoplay" title="Đề thi"></iframe>
+          </div>
+          <aside id="sheetPanel" class="card sheet-card">${renderSheetPanel()}</aside>
+        </div>`;
+    }
+
     function renderExamSession() {
+      if (state.session.viewerUrl) return renderSheetSession();
       const ses = state.session;
       const q = ses.questions[ses.currentIndex];
       const totalQ = ses.questions.length;
@@ -1692,12 +1825,13 @@
               <span style="font-size:12px; color:var(--text-muted);">ID: ${escapeHtml(ex.exam_id)} • Khối ${escapeHtml(ex.grade)} • ${ex.duration_minutes || 45} phút</span>
             </td>
             <td><span class="badge ${ex.source === "drive" ? "badge-teal" : "badge-gray"}">${ex.source === "drive" ? "☁️ Google Drive" : "💻 Mặc định / Cục bộ"}</span></td>
-            <td><strong>${(ex.questions || []).length}</strong> câu</td>
+            <td>${(ex.questions || []).length ? `<strong>${ex.questions.length}</strong> câu` : "<span class='badge badge-gray'>Chưa có đáp án</span>"}</td>
             <td>
               ${ex.examFileUrl ? `<a href="${ex.examFileUrl}" target="_blank" class="btn btn-outline btn-sm">📄 File Đề</a>` : "<span style='color:#94a3b8;font-size:12px;'>Không có file</span>"}
               ${ex.answerFileUrl ? `<a href="${ex.answerFileUrl}" target="_blank" class="btn btn-outline btn-sm">📑 Đáp án</a>` : ""}
             </td>
             <td>
+              ${ex.examFileUrl && (ex.sheet_only || !(ex.questions || []).length) ? `<button class="btn btn-soft btn-sm" onclick="editExamKey('${ex.exam_id}')">✍️ ${(ex.questions || []).length ? "Sửa" : "Nhập"} đáp án</button>` : ""}
               <button class="btn btn-danger btn-sm" onclick="handleAdminDeleteExam('${ex.exam_id}')">🗑️ Xóa đề &amp; File Drive</button>
             </td>
           </tr>
@@ -1705,8 +1839,8 @@
 
         tabContent = `
           <div class="card">
-            <h2 class="section-title">📤 Thêm đề thi mới (Lưu lên Web &amp; Google Drive)</h2>
-            <p class="section-desc">Quản trị viên có thể tải file đề gốc (PDF/Word), file đáp án lên thư mục Google Drive và nạp kèm dữ liệu JSON câu hỏi để học sinh thi trực tuyến.</p>
+            <h2 class="section-title">📤 Nạp đề thi mới <span id="admEditBadge"></span></h2>
+            <p class="section-desc">Đề được lưu trên Google Drive theo thư mục <code>Cấp học / Lop_n</code> và tự động hiện đúng lớp trên web. Chọn một trong hai cách: tải đề PDF/Word rồi nhập đáp án, hoặc nạp 1 file JSON gồm cả đề và đáp án.</p>
 
             <div class="grid-3">
               <div class="form-group">
@@ -1735,21 +1869,41 @@
 
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label">Tệp Đề thi gốc (PDF / DOCX - Tùy chọn)</label>
+                <label class="form-label">Tệp đề thi PDF / Word (hiện ở khung bên trái của học sinh)</label>
                 <input id="admExamFile" class="form-control" type="file" accept=".pdf,.doc,.docx" />
               </div>
               <div class="form-group">
-                <label class="form-label">Tệp Đáp án gốc (PDF / DOCX - Tùy chọn)</label>
+                <label class="form-label">Tệp đáp án tham khảo (tùy chọn)</label>
                 <input id="admAnswerFile" class="form-control" type="file" accept=".pdf,.doc,.docx" />
               </div>
             </div>
 
-            <div class="form-group">
-              <label class="form-label">Nội dung JSON câu hỏi tương tác (Dán JSON hoặc tạo ở tab "Tạo JSON từ Đề &amp; Đáp án")</label>
-              <textarea id="admExamJsonBody" class="form-control mono-code" style="min-height:130px;" placeholder='Dán cấu trúc JSON đề thi tại đây...'></textarea>
+            <div class="tabs-bar">
+              <button id="admModeFile" class="tab-btn active" onclick="setAdminMode('file')">📄 Đề PDF/Word + nhập đáp án thủ công</button>
+              <button id="admModeJson" class="tab-btn" onclick="setAdminMode('json')">{ } Nạp 1 file JSON (đề + đáp án)</button>
             </div>
 
-            <button id="btnSubmitNewExam" class="btn btn-teal" onclick="handleAdminUploadExam()">📤 Tải lên Drive &amp; Thêm vào Web</button>
+            <div id="admPanelFile">
+              <div class="grid-3">
+                <div class="form-group"><label class="form-label">Số câu trắc nghiệm</label><input id="admNumQ" class="form-control" type="number" min="1" max="200" value="20" oninput="onNumQChange()" /></div>
+                <div class="form-group"><label class="form-label">Tổng điểm</label><input id="admTotalScore" class="form-control" type="number" value="10" /></div>
+                <div class="form-group"><label class="form-label">Điền nhanh (ABCD... hoặc 1A 2B 3C)</label>
+                  <div style="display:flex; gap:8px;"><input id="admQuickKey" class="form-control mono-code" type="text" /><button class="btn btn-soft btn-sm" onclick="applyQuickKey()">Điền</button></div></div>
+              </div>
+              <div class="form-label">Bảng đáp án đúng — bấm chọn A/B/C/D · <span id="admKeyCount"></span></div>
+              <div id="admKeyGrid" class="key-grid"></div>
+            </div>
+
+            <div id="admPanelJson" style="display:none;">
+              <div class="form-group">
+                <label class="form-label">Chọn file .json chứa cả đề và đáp án (<code>exam_metadata</code> + <code>questions[].correct_answer</code>, hoặc <code>answer_key</code>)</label>
+                <input id="admJsonFile" class="form-control" type="file" accept=".json,application/json" onchange="loadJsonFile(this)" />
+              </div>
+              <div id="admJsonSummary" class="notice-box notice-info">Chưa chọn file JSON.</div>
+              <textarea id="admExamJsonBody" class="form-control mono-code" style="min-height:110px;" placeholder="Hoặc dán nội dung JSON tại đây..."></textarea>
+            </div>
+
+            <div style="margin-top:14px;"><button id="btnSubmitNewExam" class="btn btn-teal" onclick="handleAdminUploadExam()">📤 Tải lên Drive &amp; Thêm vào Web</button></div>
           </div>
 
           <div class="card">
@@ -1890,6 +2044,10 @@ Bài 3: 2x = 14 => x = 7."></textarea>
     if (state.gasUrl) {
       syncExamsFromDrive(false);
     }
+    // Tự động đồng bộ danh sách đề (phân loại theo lớp trong Drive) khi học sinh đang ở trang chủ
+    const autoSync = () => { if (state.gasUrl && !state.session && state.role === "student") syncExamsFromDrive(false); };
+    setInterval(autoSync, 90000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) autoSync(); });
   </script>
 </body>
 </html>
