@@ -185,7 +185,7 @@
     .exam-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; align-items: start; }
     @media (max-width: 980px) { .exam-layout { grid-template-columns: 1fr; } }
     .exam-sticky-bar {
-      position: sticky; top: 76px; z-index: 30; background: #fff;
+      position: sticky; top: 124px; z-index: 30; background: #fff;
       border: 1px solid var(--border-color); border-radius: var(--radius-md);
       padding: 12px 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
     }
@@ -252,6 +252,48 @@
     .diagram-box { margin: 14px 0; padding: 12px; background: #fcfdff; border: 1px solid #dbeafe; border-radius: var(--radius-md); text-align: center; }
     .diagram-box svg { max-width: 100%; height: auto; }
 
+    .grade-heading { margin: 18px 0 10px; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .grade-heading small { color: var(--text-muted); font-weight: 600; font-size: 12.5px; }
+    .exam-side { position: sticky; top: 216px; max-height: calc(100vh - 232px); overflow-y: auto; }
+    .qgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .qcell { position: relative; aspect-ratio: 1 / 1; padding: 0; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); background: #fff; color: var(--text-primary); font-size: 17px; font-weight: 800; cursor: pointer; }
+    .qcell .qn { position: absolute; top: 3px; left: 5px; font-size: 10px; font-weight: 600; color: var(--text-muted); }
+    .qcell.answered { background: #dbeafe; border-color: #60a5fa; color: #1e3a8a; }
+    .qcell.ok { background: var(--bg-success-soft); border-color: #6ee7b7; color: #065f46; }
+    .qcell.bad { background: var(--bg-danger-soft); border-color: #fca5a5; color: #991b1b; }
+    .qcell.pending { background: var(--bg-warning-soft); border-color: #fde68a; color: #92400e; }
+    .qcell.current { border-color: var(--brand-primary); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.3); }
+    .qcell.flagged::after { content: "🚩"; position: absolute; top: -7px; right: -4px; font-size: 12px; }
+    .qgrid-legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--text-secondary); }
+    @media (max-width: 980px) { .exam-side { position: static; max-height: none; } .qgrid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .qgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+    .topbar-inner { flex-wrap: nowrap; }
+    .stat-nav { display: flex; gap: 6px; flex: 1; justify-content: center; }
+    .nav-btn { border: 1px solid transparent; background: transparent; padding: 8px 12px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 700; color: var(--text-secondary); cursor: pointer; white-space: nowrap; }
+    .nav-btn:hover { background: var(--bg-subtle); }
+    .nav-btn.active { background: var(--bg-accent-soft); color: var(--brand-primary); border-color: #bfdbfe; }
+    .header-actions { margin-left: auto; flex-wrap: nowrap; }
+    .level-bar { border-top: 1px solid var(--border-color); background: var(--bg-subtle); }
+    #levelNav { display: flex; gap: 8px 22px; flex-wrap: wrap; align-items: center; padding-top: 7px; padding-bottom: 7px; }
+    .level-group { display: flex; align-items: center; gap: 6px; }
+    .level-name { border: none; background: none; font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+    .lv-Tieu_hoc .level-name { color: #b45309; } .lv-THCS .level-name { color: var(--brand-primary); } .lv-THPT .level-name { color: var(--brand-secondary); }
+    .level-name.active, .lv-chip.active { background: var(--brand-primary); color: #fff; border-color: var(--brand-primary); }
+    .lv-chip { position: relative; min-width: 32px; height: 30px; padding: 0 8px; border: 1px solid var(--border-strong); background: #fff; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .lv-chip sup { font-size: 9.5px; margin-left: 2px; opacity: .75; }
+    .mode-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-row .btn { flex: 1; min-width: 140px; }
+    .exam-card { cursor: default; }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 46px; gap: 10px; align-items: center; font-size: 12.5px; margin-bottom: 8px; }
+    .bar-row .bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .bar-row .bar i { display: block; height: 100%; background: linear-gradient(90deg, #1d4ed8, #059669); }
+    @media (max-width: 980px) {
+      .topbar { position: static; } .exam-sticky-bar { top: 0; }
+      .topbar-inner { flex-wrap: wrap; } .stat-nav { order: 3; flex-basis: 100%; justify-content: flex-start; overflow-x: auto; }
+      .header-actions { flex-wrap: wrap; } .bar-row { grid-template-columns: 90px 1fr 42px; }
+    }
+
     /* Modals & Toast */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
@@ -279,22 +321,27 @@
         <div class="brand-logo">M</div>
         <div>
           <div class="brand-title">MATH NGOCDIEM</div>
-          <div class="brand-sub">Hệ thống Kiểm tra, Quản trị Đề Drive &amp; Trợ lý AI</div>
+          <div class="brand-sub">Kiểm tra, ôn luyện &amp; Trợ lý AI</div>
         </div>
       </div>
 
-      <!-- Chuyển đổi Phân quyền Học sinh / Quản trị viên -->
-      <div class="role-switcher" role="tablist">
-        <button id="roleStudentBtn" class="role-btn active" onclick="switchRole('student')">👨‍🎓 Khu vực Học sinh</button>
-        <button id="roleAdminBtn" class="role-btn admin" onclick="switchRole('admin')">🛡️ Quản trị viên (Admin)</button>
-      </div>
+      <nav class="stat-nav">
+        <button class="nav-btn" data-tab="history" onclick="openStats('history')">🕘 Lịch sử</button>
+        <button class="nav-btn" data-tab="results" onclick="openStats('results')">📊 Kết quả</button>
+        <button class="nav-btn" data-tab="ai" onclick="openStats('ai')">🤖 Đánh giá AI</button>
+      </nav>
 
       <div class="header-actions">
         <span id="studentBadge" class="student-chip">Học sinh</span>
         <button class="btn btn-outline btn-sm" onclick="openStudentProfileModal()">Hồ sơ HS</button>
-        <button class="btn btn-soft btn-sm" onclick="syncExamsFromDrive(true)">🔄 Đồng bộ Drive</button>
+        <button class="btn btn-soft btn-sm" onclick="syncExamsFromDrive(true)">🔄 Drive</button>
+        <div class="role-switcher" role="tablist">
+          <button id="roleStudentBtn" class="role-btn active" onclick="switchRole('student')">👨‍🎓 Học sinh</button>
+          <button id="roleAdminBtn" class="role-btn admin" onclick="switchRole('admin')">🛡️ Quản trị viên</button>
+        </div>
       </div>
     </div>
+    <div class="level-bar"><div class="container" id="levelNav"></div></div>
   </header>
 
   <main class="container">
@@ -338,7 +385,7 @@
       </div>
       <div class="form-group">
         <label class="form-label">Mã PIN Quản trị *</label>
-        <input id="inputAdminPin" class="form-control mono-code" type="password" placeholder="Nhập mã PIN (mặc định: 25112015)" onkeydown="if(event.key==='Enter') verifyAndEnterAdmin()" />
+        <input id="inputAdminPin" class="form-control mono-code" type="password" placeholder="Nhập mã PIN quản trị" onkeydown="if(event.key==='Enter') verifyAndEnterAdmin()" />
       </div>
       <div id="adminLoginError" class="notice-box notice-danger" style="display:none;"></div>
       <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
@@ -372,7 +419,9 @@
       EXAMS: "math_ngocdiem_exams_v5",
       PROFILE: "math_ngocdiem_student_profile_v5",
       ATTEMPTS: "math_ngocdiem_attempts_v5",
-      DRAFT: "math_ngocdiem_active_draft_v5"
+      DRAFT: "math_ngocdiem_active_draft_v5",
+      HIDDEN: "math_ngocdiem_hidden_builtin_v5",
+      AI: "math_ngocdiem_ai_feedback_v5"
     };
 
     // Điền URL Web App Google Apps Script của bạn tại đây (hoặc cấu hình trong tab Quản trị)
@@ -533,9 +582,13 @@
       adminTab: "manage_exams", // "manage_exams" | "json_generator" | "manual_editor" | "ai_settings"
       adminSelectedExamId: null,
       generatedJsonPreview: "",
-      aiFeedbackByAttempt: {},
+      aiFeedbackByAttempt: loadFromStorage(STORAGE_KEYS.AI, {}),
       aiLoadingByAttempt: {},
-      aiTestStatus: ""
+      aiTestStatus: "",
+      gradeFilter: "all",
+      view: "home", // "home" | "stats"
+      statsTab: "history",
+      hiddenBuiltin: loadFromStorage(STORAGE_KEYS.HIDDEN, [])
     };
 
     if (!state.selectedExamId && state.exams.length > 0) state.selectedExamId = state.exams[0].exam_id;
@@ -594,6 +647,83 @@
       renderApp();
     }
 
+    async function gasPost(payload, timeoutMs = 90000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(state.gasUrl, { method: "POST", body: JSON.stringify(payload), signal: ctrl.signal });
+        const text = await res.text();
+        try { return JSON.parse(text); }
+        catch (e) { throw new Error("Apps Script không trả về JSON (HTTP " + res.status + "). Kiểm tra: Web app 'Who has access' = Anyone và đã Deploy PHIÊN BẢN MỚI sau khi sửa Code.gs."); }
+      } catch (e) {
+        if (e.name === "AbortError") throw new Error("Hết thời gian chờ Apps Script.");
+        throw e;
+      } finally { clearTimeout(timer); }
+    }
+
+    function gradeKey(ex) { const n = parseInt(String(ex.grade).replace(/\D/g, ""), 10); return n >= 1 && n <= 12 ? String(n) : "other"; }
+    function gradeTitle(k) { return k === "other" ? "Khác" : "Lớp " + k; }
+    function levelOfGrade(k) { const n = Number(k); return n <= 5 ? "Tiểu học" : n <= 9 ? "THCS" : "THPT"; }
+    function levelValue(k) { const n = Number(k); return n <= 5 ? "Tieu_hoc" : n <= 9 ? "THCS" : "THPT"; }
+    function sortedGradeKeys() { return [...new Set(state.exams.map(gradeKey))].sort((a, b) => (a === "other") - (b === "other") || Number(a) - Number(b)); }
+    function setGradeFilter(k) {
+      state.gradeFilter = k;
+      const list = state.exams.filter(e => inGradeFilter(gradeKey(e), k));
+      if (list.length && !list.some(e => e.exam_id === state.selectedExamId)) state.selectedExamId = list[0].exam_id;
+      renderApp();
+    }
+    function inGradeFilter(k, f) { return f === "all" || f === k || (f.startsWith("L:") && k !== "other" && levelValue(k) === f.slice(2)); }
+    function filterLabel(f) { return f === "all" ? "Tất cả các lớp" : f.startsWith("L:") ? ({ Tieu_hoc: "Tiểu học", THCS: "THCS", THPT: "THPT" })[f.slice(2)] : gradeTitle(f); }
+    function navGrade(k) {
+      if (state.session) return showToast("Bạn đang làm bài, hãy bấm Nộp bài trước.");
+      state.role = "student"; state.view = "home"; state.activeReviewAttemptId = null;
+      setGradeFilter(k);
+    }
+    function renderLevelNav() {
+      const groups = [["Tieu_hoc", "Tiểu học", [1, 2, 3, 4, 5]], ["THCS", "THCS", [6, 7, 8, 9]], ["THPT", "THPT", [10, 11, 12]]];
+      const home = state.role === "student" && state.view === "home" && !state.session && !state.activeReviewAttemptId;
+      const all = `<div class="level-group"><button class="lv-chip ${home && state.gradeFilter === "all" ? "active" : ""}" onclick="navGrade('all')">Tất cả</button></div>`;
+      return all + groups.map(([lv, name, grades]) => `
+        <div class="level-group lv-${lv}">
+          <button class="level-name ${home && state.gradeFilter === "L:" + lv ? "active" : ""}" onclick="navGrade('L:${lv}')">${name}</button>
+          ${grades.map(n => { const c = state.exams.filter(e => gradeKey(e) === String(n)).length; return `<button class="lv-chip ${home && state.gradeFilter === String(n) ? "active" : ""}" onclick="navGrade('${n}')" title="Lớp ${n}: ${c} đề">${n}${c ? `<sup>${c}</sup>` : ""}</button>`; }).join("")}
+        </div>`).join("");
+    }
+    function renderGradeGroups(renderCard) {
+      const f = state.gradeFilter;
+      const keys = sortedGradeKeys().filter(k => inGradeFilter(k, f));
+      if (!keys.length) return `<div class="notice-box notice-info">Chưa có đề nào cho mục đã chọn (${filterLabel(f)}). Hãy chọn lớp khác trên thanh đầu trang.</div>`;
+      return keys.map(k => {
+        const list = state.exams.filter(e => gradeKey(e) === k);
+        return `<h3 class="grade-heading">${gradeTitle(k)} ${k === "other" ? "" : `<span class="badge badge-blue">${levelOfGrade(k)}</span>`}<small>${list.length} đề</small></h3><div class="grid-2">${list.map(renderCard).join("")}</div>`;
+      }).join("");
+    }
+
+    // Lưới ô vuông: số câu + đáp án đã chọn
+    function renderAnswerGrid(questions, answers, o = {}) {
+      return `<div class="qgrid">${questions.map((q, i) => {
+        const v = String(answers[q.id] ?? "").trim();
+        const isEssay = q.question_type === "essay";
+        let cls = v ? "answered" : "";
+        if (o.results) {
+          const st = o.results[i].status;
+          cls = st === "correct" ? "ok" : st === "pending_teacher" ? "pending" : st === "wrong" ? "bad" : "";
+        } else if (o.checked && o.checked[q.id] && !isEssay && v) {
+          cls = v.toUpperCase() === String(q.correct_answer).toUpperCase() ? "ok" : "bad";
+        }
+        if (i === o.current) cls += " current";
+        if (o.flagged && o.flagged[q.id]) cls += " flagged";
+        const label = !v ? "" : (isEssay ? "✎" : escapeHtml(v.toUpperCase()));
+        return `<button type="button" class="qcell ${cls}" title="${escapeHtml(q.question_number)}" onclick="${o.onclick}(${i})"><span class="qn">${i + 1}</span>${label}</button>`;
+      }).join("")}</div>`;
+    }
+    function goToQuestion(i) { if (state.session) { state.session.currentIndex = i; renderApp(); } }
+    function scrollToQuestion(i) { document.getElementById("rq_" + i)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    function toggleFlag(id) { state.session.flagged[id] = !state.session.flagged[id]; renderApp(); }
+    function formatAiText(t) {
+      return escapeHtml(t).replace(/^\s*[\*\-]\s+/gm, "• ").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+    }
+
     async function verifyAndEnterAdmin() {
       const name = document.getElementById("inputAdminName").value.trim() || "Quản trị viên";
       const pin = document.getElementById("inputAdminPin").value.trim();
@@ -611,19 +741,12 @@
 
       try {
         if (state.gasUrl) {
-          const res = await fetch(state.gasUrl, {
-            method: "POST",
-            body: JSON.stringify({ action: "verifyAdmin", pin: pin })
-          });
-          const data = await res.json();
+          const data = await gasPost({ action: "verifyAdmin", pin: pin });
           if (data.status !== "success") {
             throw new Error(data.message || "Sai mã PIN quản trị!");
           }
         } else {
-          // Chế độ offline chưa gắn URL Apps Script: kiểm tra PIN chuẩn khớp Code.gs
-          if (pin !== "25112015") {
-            throw new Error("Sai mã PIN quản trị!");
-          }
+          // Chưa gắn Apps Script: cho vào giao diện quản trị để cấu hình URL. PIN vẫn được máy chủ kiểm tra ở mọi thao tác Drive.
         }
 
         state.adminSession = { isAuthenticated: true, pin: pin, adminName: name };
@@ -663,14 +786,16 @@
         const remoteList = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
 
         // Gộp đề mặc định + đề từ Drive (tránh trùng exam_id)
-        const merged = [...DEFAULT_EXAMS];
+        const merged = DEFAULT_EXAMS.filter(e => !state.hiddenBuiltin.includes(e.exam_id));
+        state.exams.filter(e => e.source === "local").forEach(e => merged.push(e));
         remoteList.forEach(rem => {
           const id = rem.exam_id || rem.id;
+          const legacyQs = rem.examJson && (Array.isArray(rem.examJson) ? rem.examJson : rem.examJson.questions);
           const normalized = {
             ...rem,
             exam_id: id,
             duration_minutes: Number(rem.duration_minutes || rem.duration || 45),
-            questions: Array.isArray(rem.questions) ? rem.questions : [],
+            questions: (Array.isArray(rem.questions) && rem.questions.length) ? rem.questions : (legacyQs || []),
             source: "drive"
           };
           const idx = merged.findIndex(x => x.exam_id === id);
@@ -770,9 +895,7 @@
         };
 
         if (state.gasUrl) {
-          const res = await fetch(state.gasUrl, {
-            method: "POST",
-            body: JSON.stringify({
+          const result = await gasPost({
               action: "uploadExam",
               pin: state.adminSession.pin,
               exam_id: examId,
@@ -785,9 +908,7 @@
               examPayload: examObject,
               examFileName, examMimeType, examBase64,
               answerFileName, answerMimeType, answerBase64
-            })
-          });
-          const result = await res.json();
+            });
           if (result.status !== "success") {
             throw new Error(result.message || "Lỗi lưu lên Google Drive");
           }
@@ -819,24 +940,26 @@
       try {
         if (state.gasUrl && target.source === "drive") {
           showToast("Đang xóa đề thi và xóa tệp trên Google Drive...");
-          const res = await fetch(state.gasUrl, {
-            method: "POST",
-            body: JSON.stringify({
+          const data = await gasPost({
               action: "deleteExam",
               pin: state.adminSession.pin,
-              examId: examId
-            })
-          });
-          const data = await res.json();
+              examId: examId,
+              examFileUrl: target.examFileUrl || "",
+              answerFileUrl: target.answerFileUrl || ""
+            });
           if (data.status !== "success") {
             throw new Error(data.message || "Không thể xóa tệp trên Drive");
           }
-          showToast(`🗑️ ${data.message}`);
+          showToast("🗑️ " + (data.message || "Đã xóa đề và tệp trên Drive."));
         } else {
           showToast("🗑️ Đã xóa đề thi khỏi hệ thống cục bộ.");
         }
 
         state.exams = state.exams.filter(e => e.exam_id !== examId);
+        if (DEFAULT_EXAMS.some(e => e.exam_id === examId) && !state.hiddenBuiltin.includes(examId)) {
+          state.hiddenBuiltin.push(examId);
+          saveToStorage(STORAGE_KEYS.HIDDEN, state.hiddenBuiltin);
+        }
         saveToStorage(STORAGE_KEYS.EXAMS, state.exams);
         if (state.selectedExamId === examId) {
           state.selectedExamId = state.exams[0]?.exam_id || null;
@@ -993,7 +1116,7 @@
         renderApp();
         setTimeout(() => {
           document.getElementById("admExamTitle").value = meta.title || "Đề thi từ JSON";
-          document.getElementById("admExamGrade").value = meta.grade || "6";
+          document.getElementById("admExamGrade").value = String(meta.grade || "6").replace(/\D/g, "") || "6";
           document.getElementById("admExamDuration").value = meta.duration_minutes || 45;
           document.getElementById("admExamJsonBody").value = state.generatedJsonPreview;
           showToast("Đã chuyển dữ liệu JSON sang biểu mẫu Nạp đề. Bấm 'Tải lên Drive & Thêm vào Web' để hoàn tất!");
@@ -1030,18 +1153,14 @@
           .map(r => `Câu hỏi (${r.question.question_number}): ${r.question.content}\nBài làm của HS: ${r.userAnswer || "(Bỏ trống)"}`)
           .join("\n---\n");
 
-        const res = await fetch(state.gasUrl, {
-          method: "POST",
-          body: JSON.stringify({
+        const data = await gasPost({
             action: "aiGradeAndExplain",
             examTitle: att.examTitle,
+            grade: (state.exams.find(e => e.exam_id === att.examId) || {}).grade || "",
             mcqScore: `${g.autoScore}/${g.maxAutoScore}`,
             wrongQuestions: wrongList || "Không sai câu nào",
             essayAnswer: essayList || "(Không có câu tự luận)"
-          })
-        });
-
-        const data = await res.json();
+          });
         if (data.status === "success") {
           state.aiFeedbackByAttempt[attemptId] = data.feedback;
           showToast("🤖 Gemini AI đã phân tích xong bài làm!");
@@ -1052,6 +1171,7 @@
         state.aiFeedbackByAttempt[attemptId] = "⚠️ Lỗi kết nối tới Apps Script AI: " + err.message;
       } finally {
         state.aiLoadingByAttempt[attemptId] = false;
+        saveToStorage(STORAGE_KEYS.AI, state.aiFeedbackByAttempt);
         renderApp();
       }
     }
@@ -1066,21 +1186,17 @@
       renderApp();
 
       try {
-        const res = await fetch(state.gasUrl, {
-          method: "POST",
-          body: JSON.stringify({
+        const data = await gasPost({
             action: "aiGradeAndExplain",
             examTitle: "Kiểm tra kết nối hệ thống AI",
             mcqScore: "9.5/10",
             wrongQuestions: "Câu 1: Tìm x biết x + 5 = 3 | HS chọn: 8 | Đáp án đúng: -2",
             essayAnswer: "x + 5 = 3 => x = 3 - 5 = -2"
-          })
-        });
-        const data = await res.json();
-        if (data.status === "success" && data.feedback && !data.feedback.startsWith("⚠️")) {
+          });
+        if (data.status === "success" && data.feedback) {
           state.aiTestStatus = "✅ KẾT NỐI AI THÀNH CÔNG! Phản hồi từ Gemini:\n\n" + data.feedback;
         } else {
-          state.aiTestStatus = "❌ KẾT NỐI CHƯA THÀNH CÔNG:\n" + (data.feedback || data.message);
+          state.aiTestStatus = "❌ KẾT NỐI CHƯA THÀNH CÔNG:\n" + (data.message || data.feedback);
         }
       } catch (err) {
         state.aiTestStatus = "❌ Lỗi mạng / CORS khi gọi Apps Script: " + err.message;
@@ -1172,7 +1288,10 @@
         if (state.session.mode === "exam") {
           state.session.remainingSec -= 1;
           const el = document.getElementById("timerDisplay");
-          if (el) el.textContent = formatClock(state.session.remainingSec);
+          if (el) {
+            el.textContent = formatClock(state.session.remainingSec);
+            el.className = "timer-box" + (state.session.remainingSec <= 60 ? " danger" : state.session.remainingSec <= 300 ? " warning" : "");
+          }
           if (state.session.remainingSec <= 0) {
             clearInterval(timerInterval);
             finalizeSubmission(true);
@@ -1228,6 +1347,7 @@
     function goHome() {
       if (state.session) return showToast("Bạn đang làm bài, hãy bấm Nộp bài trước.");
       state.role = "student";
+      state.view = "home";
       state.activeReviewAttemptId = null;
       renderApp();
     }
@@ -1251,6 +1371,77 @@
       showToast("Đã cập nhật hồ sơ học sinh.");
     }
 
+    function openStats(tab) {
+      if (state.session) return showToast("Bạn đang làm bài, hãy bấm Nộp bài trước.");
+      state.role = "student"; state.view = "stats"; state.statsTab = tab; state.activeReviewAttemptId = null;
+      renderApp();
+    }
+    function attemptPct(a) { const g = a.grading || {}; return g.maxAutoScore > 0 ? Math.round(g.autoScore / g.maxAutoScore * 100) : null; }
+    function attemptGrade(a) { const ex = state.exams.find(e => e.exam_id === a.examId); return ex ? gradeKey(ex) : "other"; }
+    function startExam(id, mode) { state.selectedExamId = id; state.selectedMode = mode; startSession(mode); }
+
+    function renderStatsView() {
+      const A = state.attempts;
+      const tabs = [["history", "🕘 Lịch sử làm bài"], ["results", "📊 Kết quả"], ["ai", "🤖 Đánh giá AI"]];
+      let body = "";
+      if (!A.length) {
+        body = `<div class="notice-box notice-info">Chưa có bài làm nào. Hãy chọn một đề ở trang chủ và bắt đầu làm bài.</div>`;
+      } else if (state.statsTab === "history") {
+        body = `<div class="table-wrap"><table><thead><tr><th>Đề thi</th><th>Lớp</th><th>Chế độ</th><th>Điểm</th><th>Đúng / Sai</th><th>AI</th><th></th></tr></thead><tbody>${A.map(a => `
+          <tr>
+            <td><strong>${escapeHtml(a.examTitle)}</strong><br><span style="font-size:12px; color:var(--text-muted);">${new Date(a.submittedAt).toLocaleString("vi-VN")}</span></td>
+            <td>${gradeTitle(attemptGrade(a))}</td>
+            <td><span class="badge ${a.mode === "exam" ? "badge-blue" : "badge-teal"}">${a.mode === "exam" ? "Thi thử" : "Ôn luyện"}</span></td>
+            <td><strong>${a.grading?.totalScore ?? 0}</strong> / ${a.grading?.maxScore ?? 10}</td>
+            <td>${a.grading?.correctCount ?? 0} / ${a.grading?.wrongCount ?? 0}</td>
+            <td>${state.aiFeedbackByAttempt[a.attemptId] ? '<span class="badge badge-green">Đã có</span>' : '<span class="badge badge-gray">Chưa</span>'}</td>
+            <td><button class="btn btn-soft btn-sm" onclick="state.activeReviewAttemptId='${a.attemptId}'; renderApp();">Xem &amp; Hỏi AI</button></td>
+          </tr>`).join("")}</tbody></table></div>`;
+      } else if (state.statsTab === "results") {
+        const pcts = A.map(attemptPct).filter(p => p !== null);
+        const avg = pcts.length ? Math.round(pcts.reduce((s, p) => s + p, 0) / pcts.length) : 0;
+        const best = pcts.length ? Math.max(...pcts) : 0;
+        const sum = k => A.reduce((s, a) => s + (a.grading?.[k] || 0), 0);
+        const done = sum("correctCount"), tot = done + sum("wrongCount") + sum("unansweredCount");
+        const mins = Math.round(A.reduce((s, a) => s + (a.spentSec || 0), 0) / 60);
+        const recent = A.slice(0, 10).reverse();
+        const byGrade = {};
+        A.forEach(a => { const k = attemptGrade(a), p = attemptPct(a); (byGrade[k] = byGrade[k] || []).push(p === null ? 0 : p); });
+        body = `
+          <div class="grid-4" style="margin-bottom:18px;">
+            <div class="stat-card"><div class="stat-label">Số bài đã làm</div><div class="stat-value">${A.length}</div></div>
+            <div class="stat-card"><div class="stat-label">Điểm TN trung bình</div><div class="stat-value">${avg}%</div></div>
+            <div class="stat-card"><div class="stat-label">Cao nhất / Tỉ lệ câu đúng</div><div class="stat-value">${best}% / ${tot ? Math.round(done / tot * 100) : 0}%</div></div>
+            <div class="stat-card"><div class="stat-label">Tổng thời gian</div><div class="stat-value">${mins} phút</div></div>
+          </div>
+          <div class="grid-2">
+            <div><div style="font-weight:700; margin-bottom:10px;">10 bài gần nhất (% trắc nghiệm)</div>
+              ${recent.map(a => { const p = attemptPct(a) ?? 0; return `<div class="bar-row"><span title="${escapeHtml(a.examTitle)}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(a.examTitle)}</span><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`; }).join("")}
+            </div>
+            <div><div style="font-weight:700; margin-bottom:10px;">Theo lớp</div>
+              <div class="table-wrap"><table><thead><tr><th>Lớp</th><th>Số bài</th><th>Điểm TB</th></tr></thead><tbody>${Object.keys(byGrade).sort((a, b) => (a === "other") - (b === "other") || a - b).map(k => `<tr><td>${gradeTitle(k)}</td><td>${byGrade[k].length}</td><td><strong>${Math.round(byGrade[k].reduce((s, p) => s + p, 0) / byGrade[k].length)}%</strong></td></tr>`).join("")}</tbody></table></div>
+            </div>
+          </div>`;
+      } else {
+        const withAi = A.filter(a => state.aiFeedbackByAttempt[a.attemptId]);
+        body = (withAi.length ? withAi.map(a => `
+          <div class="ai-box" style="margin-top:0; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <strong>${escapeHtml(a.examTitle)} <span class="badge badge-gray">${new Date(a.submittedAt).toLocaleDateString("vi-VN")}</span></strong>
+              <button class="btn btn-outline btn-sm" onclick="state.activeReviewAttemptId='${a.attemptId}'; renderApp();">Xem bài làm</button>
+            </div>
+            <div>${formatAiText(state.aiFeedbackByAttempt[a.attemptId])}</div>
+          </div>`).join("") : `<div class="notice-box notice-info">Chưa có đánh giá AI nào. Mở một bài ở tab Lịch sử và bấm "Nhờ Gemini AI sửa bài".</div>`)
+          + (A.length > withAi.length ? `<p class="section-desc">${A.length - withAi.length} bài chưa được AI đánh giá.</p>` : "");
+      }
+      return `
+        <div class="card">
+          <h2 class="section-title">Thống kê học tập của ${escapeHtml(state.studentProfile.name)}</h2>
+          <div class="tabs-bar">${tabs.map(([k, l]) => `<button class="tab-btn ${state.statsTab === k ? "active" : ""}" onclick="openStats('${k}')">${l}</button>`).join("")}</div>
+          ${body}
+        </div>`;
+    }
+
     function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
     function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
@@ -1268,19 +1459,23 @@
       } else if (state.activeReviewAttemptId) {
         const att = state.attempts.find(a => a.attemptId === state.activeReviewAttemptId);
         root.innerHTML = att ? renderAttemptReview(att) : renderStudentHome();
+      } else if (state.view === "stats") {
+        root.innerHTML = renderStatsView();
       } else {
         root.innerHTML = renderStudentHome();
       }
+      document.getElementById("levelNav").innerHTML = renderLevelNav();
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", state.role === "student" && !state.session && !state.activeReviewAttemptId && state.view === "stats" && b.dataset.tab === state.statsTab));
       renderMath(root);
     }
 
     function renderStudentHome() {
       const selectedExam = state.exams.find(e => e.exam_id === state.selectedExamId) || state.exams[0];
 
-      const examCards = state.exams.map(ex => {
+      const renderCard = (ex) => {
         const isSel = selectedExam && ex.exam_id === selectedExam.exam_id;
         return `
-          <div class="exam-card ${isSel ? "selected" : ""}" onclick="state.selectedExamId='${ex.exam_id}'; renderApp();">
+          <div class="exam-card ${isSel ? "selected" : ""}">
             <div>
               <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                 <span class="badge badge-blue">Khối ${escapeHtml(ex.grade)} • ${escapeHtml(ex.subject || "Toán")}</span>
@@ -1292,11 +1487,15 @@
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px dashed var(--border-color); font-size:12.5px;">
               <span><strong>${(ex.questions || []).length}</strong> câu hỏi số hóa ${ex.examFileUrl ? `• <a href="${ex.examFileUrl}" target="_blank" onclick="event.stopPropagation()">📄 Tải file đề</a>` : ""}</span>
-              <span style="font-weight:700; color:${isSel ? "var(--brand-primary)" : "var(--text-secondary)"};">${isSel ? "✓ Đang chọn" : "Chọn đề"}</span>
+              </div>
+            <div class="mode-row">
+              <button class="btn btn-soft btn-sm" onclick="startExam('${ex.exam_id}', 'practice')">📘 Ôn luyện · xem đáp án ngay</button>
+              <button class="btn btn-primary btn-sm" onclick="startExam('${ex.exam_id}', 'exam')">⏱️ Thi thử · ${ex.duration_minutes || 45} phút</button>
             </div>
           </div>
         `;
-      }).join("");
+      };
+      const examCards = renderGradeGroups(renderCard);
 
       const historyRows = state.attempts.length === 0
         ? `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Chưa có lịch sử làm bài. Hãy chọn đề bên trên để bắt đầu!</td></tr>`
@@ -1318,40 +1517,10 @@
         </div>
 
         <div class="card">
-          <h2 class="section-title">1. Danh sách đề kiểm tra hiện có (${state.exams.length} đề)</h2>
-          <div class="grid-2">${examCards}</div>
+          <h2 class="section-title">Đề kiểm tra · ${filterLabel(state.gradeFilter)}</h2>
+          ${examCards}
         </div>
 
-        ${selectedExam ? `
-          <div class="card">
-            <h2 class="section-title">2. Chọn chế độ làm bài</h2>
-            <div class="mode-grid" style="margin-bottom:16px;">
-              <div class="mode-option ${state.selectedMode === "practice" ? "active" : ""}" onclick="state.selectedMode='practice'; renderApp();">
-                <strong>ÔN LUYỆN</strong> <span class="badge badge-teal">Xem đáp án ngay</span>
-                <p style="margin:6px 0 0; font-size:13px; color:var(--text-secondary);">Kiểm tra đáp án và lời giải từng bước ngay sau mỗi câu.</p>
-              </div>
-              <div class="mode-option ${state.selectedMode === "exam" ? "active" : ""}" onclick="state.selectedMode='exam'; renderApp();">
-                <strong>THI THỬ</strong> <span class="badge badge-blue">Đếm ngược ${selectedExam.duration_minutes || 45} phút</span>
-                <p style="margin:6px 0 0; font-size:13px; color:var(--text-secondary);">Mô phỏng phòng thi thật, tự động nộp bài khi hết giờ.</p>
-              </div>
-            </div>
-            <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
-              ${selectedExam.examFileUrl ? `<a class="btn btn-outline" href="${selectedExam.examFileUrl}" target="_blank">📄 Tải file đề gốc</a>` : ""}
-              ${selectedExam.answerFileUrl ? `<a class="btn btn-outline" href="${selectedExam.answerFileUrl}" target="_blank">📑 Tải file đáp án</a>` : ""}
-              <button class="btn btn-primary" onclick="startSession(state.selectedMode)">🚀 Bắt đầu làm bài</button>
-            </div>
-          </div>
-        ` : ""}
-
-        <div class="card">
-          <h2 class="section-title">3. Lịch sử làm bài &amp; Đánh giá AI</h2>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Đề thi</th><th>Chế độ</th><th>Điểm tự chấm</th><th>Chi tiết</th><th>Thao tác</th></tr></thead>
-              <tbody>${historyRows}</tbody>
-            </table>
-          </div>
-        </div>
       `;
     }
 
@@ -1408,7 +1577,7 @@
           <div class="card">
             <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
               <span class="badge badge-blue">${escapeHtml(q.question_number)} (${ses.currentIndex + 1}/${totalQ})</span>
-              <span class="badge badge-teal">${q.score} điểm</span>
+              <span style="display:flex; gap:8px; align-items:center;"><button class="btn btn-outline btn-sm" onclick="toggleFlag('${q.id}')">${ses.flagged[q.id] ? "🚩 Bỏ đánh dấu" : "🏳️ Đánh dấu xem lại"}</button><span class="badge badge-teal">${q.score} điểm</span></span>
             </div>
             <div style="font-size:15.5px; font-weight:600; margin-bottom:14px;">${escapeHtml(q.content).replace(/\n/g, "<br>")}</div>
             ${renderDiagramSVG(q.svg_key)}
@@ -1430,16 +1599,17 @@
             </div>
           </div>
 
-          <div class="card">
-            <div style="font-weight:700; margin-bottom:8px;">Bảng câu hỏi</div>
-            <div class="palette-grid">
-              ${ses.questions.map((item, idx) => {
-                const hasV = String(ses.answers[item.id] || "").trim() !== "";
-                return `<button class="palette-btn ${hasV ? "answered" : ""} ${idx === ses.currentIndex ? "current" : ""}" onclick="state.session.currentIndex=${idx}; renderApp();">${idx + 1}</button>`;
-              }).join("")}
+          <aside class="exam-side">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>Bảng đáp án đã chọn</strong>
+                <span class="badge badge-blue">${answeredCount}/${totalQ}</span>
+              </div>
+              ${renderAnswerGrid(ses.questions, ses.answers, { current: ses.currentIndex, flagged: ses.flagged, checked: ses.mode === "practice" ? ses.checkedInPractice : null, onclick: "goToQuestion" })}
+              <div class="qgrid-legend"><span>🟦 Đã chọn</span><span>⬜ Chưa làm</span><span>🚩 Xem lại</span>${ses.mode === "practice" ? "<span>🟩 Đúng</span><span>🟥 Sai</span>" : ""}</div>
+              <button class="btn btn-success" style="width:100%; margin-top:16px;" onclick="openSubmitConfirm()">Hoàn thành &amp; Nộp bài</button>
             </div>
-            <button class="btn btn-success" style="width:100%; margin-top:16px;" onclick="openSubmitConfirm()">Hoàn thành &amp; Nộp bài</button>
-          </div>
+          </aside>
         </div>
       `;
     }
@@ -1479,16 +1649,21 @@
             </div>
           </div>
 
+          <div style="margin-top:16px;">
+            <div style="font-weight:700; margin-bottom:8px;">Bảng đáp án đã chọn (bấm ô để xem câu)</div>
+            ${renderAnswerGrid((g.itemResults || []).map(r => r.question), att.answers || {}, { results: g.itemResults, onclick: "scrollToQuestion" })}
+          </div>
+
           ${aiFeedback ? `
             <div class="ai-box">
               <div style="font-weight:800; font-size:15px; margin-bottom:8px; color:#312e81;">🤖 Nhận xét &amp; Chấm điểm gợi ý từ Giáo viên AI (Gemini):</div>
-              <div style="white-space:pre-line;">${escapeHtml(aiFeedback)}</div>
+              <div>${formatAiText(aiFeedback)}</div>
             </div>
           ` : ""}
         </div>
 
-        ${(g.itemResults || []).map(r => `
-          <div class="card">
+        ${(g.itemResults || []).map((r, i) => `
+          <div class="card" id="rq_${i}">
             <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
               <strong>${escapeHtml(r.question.question_number)}</strong>
               <span class="badge ${r.status === "correct" ? "badge-green" : (r.status === "pending_teacher" ? "badge-amber" : "badge-red")}">
@@ -1510,7 +1685,7 @@
       let tabContent = "";
 
       if (state.adminTab === "manage_exams") {
-        const examRows = state.exams.map(ex => `
+        const examRows = [...state.exams].sort((a, b) => (gradeKey(a) === "other") - (gradeKey(b) === "other") || Number(gradeKey(a)) - Number(gradeKey(b))).map(ex => `
           <tr>
             <td>
               <strong>${escapeHtml(ex.title)}</strong><br>
@@ -1549,7 +1724,7 @@
               <div class="grid-2">
                 <div class="form-group">
                   <label class="form-label">Lớp / Khối</label>
-                  <input id="admExamGrade" class="form-control" type="text" value="6" />
+                  <select id="admExamGrade" class="form-control" onchange="document.getElementById('admExamLevel').value = levelValue(this.value)">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n => `<option value="${n}" ${n === 6 ? "selected" : ""}>Lớp ${n}</option>`).join("")}</select>
                 </div>
                 <div class="form-group">
                   <label class="form-label">Thời gian (phút)</label>
@@ -1677,7 +1852,7 @@ Bài 3: 2x = 14 => x = 7."></textarea>
               <strong>Checklist sửa lỗi gọi AI trong Code.gs:</strong>
               <ul style="margin:6px 0 0; padding-left:18px;">
                 <li>Đã sửa endpoint cũ <code>/v1beta/interactions</code> (model <code>gemini-3.8-flash</code>) sang endpoint chuẩn <code>/v1beta/models/gemini-2.5-flash:generateContent</code>.</li>
-                <li>Hãy chắc chắn biến <code>GEMINI_API_KEY</code> trong <code>Code.gs</code> là khóa lấy từ <strong>Google AI Studio</strong> (bắt đầu bằng <code>AIzaSy...</code>), không dùng mã <code>AQ.Ab8...</code>.</li>
+                <li>Đặt <code>GEMINI_API_KEY</code> trong <em>Project Settings → Script Properties</em> (không dán vào code), là khóa lấy từ <strong>Google AI Studio</strong> (bắt đầu bằng <code>AIzaSy...</code>), không dùng mã <code>AQ.Ab8...</code>.</li>
               </ul>
             </div>
 
