@@ -328,16 +328,245 @@
     .notice-warn { background: var(--bg-warning-soft); border: 1px solid #fde68a; color: #92400e; }
     .notice-success { background: var(--bg-success-soft); border: 1px solid #a7f3d0; color: #065f46; }
     .notice-danger { background: var(--bg-danger-soft); border: 1px solid #fecaca; color: #991b1b; }
+  
+
+  /* ================================================================
+     MATH NGOCDIEM · PHƯƠNG ÁN B: EDTECH HIỆN ĐẠI
+     Lớp giao diện mới; giữ nguyên ID, hàm JavaScript và cấu trúc dữ liệu.
+     ================================================================ */
+  :root {
+    --bg-app: #f3f8fb;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f6fafc;
+    --bg-accent-soft: #eaf4ff;
+    --text-primary: #172b4d;
+    --text-secondary: #52657d;
+    --text-muted: #7b8ba1;
+    --brand-primary: #2878d0;
+    --brand-primary-hover: #1764b7;
+    --brand-secondary: #159b91;
+    --border-color: #e4edf3;
+    --border-strong: #cbd9e5;
+    --success: #169b72;
+    --warning: #d98a28;
+    --danger: #d95362;
+    --shadow-sm: 0 3px 12px rgba(32, 76, 112, .045);
+    --shadow-md: 0 12px 30px rgba(32, 76, 112, .085);
+    --shadow-lg: 0 24px 60px rgba(32, 76, 112, .18);
+    --radius-sm: 11px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(ellipse at 8% 0%, rgba(83, 190, 190, .09), transparent 30rem),
+      radial-gradient(ellipse at 100% 18%, rgba(78, 151, 229, .08), transparent 28rem),
+      var(--bg-app);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button, input, select, textarea { font-size: 14px; }
+  button, .btn, .nav-btn, .tab-btn, .lv-chip, .level-name { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid rgba(40,120,208,.24); outline-offset: 2px;
+  }
+  .container { max-width: 1320px; padding-left: 22px; padding-right: 22px; }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,.9);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(219,232,241,.9);
+    box-shadow: 0 5px 24px rgba(38,78,111,.045);
+  }
+  .topbar-inner { min-height: 76px; gap: 18px; padding-top: 10px; padding-bottom: 10px; }
+  .brand { gap: 11px; flex-shrink: 0; }
+  .brand-logo {
+    width: 46px; height: 46px; border-radius: 16px;
+    background: linear-gradient(145deg,#43b8b0,#277bd2 75%);
+    box-shadow: 0 8px 18px rgba(39,123,210,.2);
+    font-size: 24px; color: white;
+  }
+  .brand-title { font-size: 17px; letter-spacing: -.35px; color: #183957; }
+  .brand-sub { font-size: 11px; color: #74869a; letter-spacing: .12px; }
+  .stat-nav { gap: 4px; }
+  .nav-btn { padding: 9px 12px; border-radius: 12px; color: #5d7187; }
+  .nav-btn:hover { background: #f0f7fb; }
+  .nav-btn.active { background: #eaf5ff; color: #176dc2; border-color: #d5eaff; }
+  .header-actions { gap: 7px; }
+  .student-chip { background: #eef8f7; color: #147d78; border: 1px solid #d7efec; padding: 7px 11px; }
+  .role-switcher { background: #f2f7fa; border-color: #e5edf2; padding: 3px; }
+  .role-btn { padding: 8px 12px; font-size: 12.5px; }
+  .role-btn.active { background: linear-gradient(135deg,#3188dc,#246fc2); box-shadow: 0 3px 8px rgba(40,120,208,.2); }
+  .role-btn.admin.active { background: linear-gradient(135deg,#1ba69b,#12877f); }
+  .level-bar { background: rgba(249,252,253,.94); border-top-color: #edf2f6; }
+  #levelNav { min-height: 44px; gap: 8px 18px; }
+  .level-name { font-size: 11px; letter-spacing: .055em; }
+  .lv-chip { border-radius: 10px; border-color: #e0eaf1; color: #526a82; }
+  .lv-chip.active, .level-name.active { background: #2878d0; border-color: #2878d0; }
+  main { padding-top: 28px; padding-bottom: 64px; min-height: calc(100vh - 140px); }
+  .hero-box {
+    position: relative; overflow: hidden;
+    background: linear-gradient(118deg,#176caa 0%,#318bd0 52%,#25a69d 100%);
+    border-radius: 26px; padding: 30px 34px; margin-bottom: 22px;
+    box-shadow: 0 16px 34px rgba(35,126,177,.16);
+  }
+  .hero-box:after {
+    content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+    right: -55px; top: -125px; border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 0 0 28px rgba(255,255,255,.045), 0 0 0 58px rgba(255,255,255,.035);
+    pointer-events: none;
+  }
+  .hero-box h1 { position: relative; z-index: 1; font-size: clamp(22px,3vw,29px); letter-spacing: -.6px; }
+  .hero-box p { position: relative; z-index: 1; max-width: 820px; line-height: 1.75; }
+  .hero-box .badge { position: relative; z-index: 1; border-radius: 999px; letter-spacing: .035em; }
+  .card, .stat-card {
+    border: 1px solid #e5edf3; border-radius: 20px; padding: 22px;
+    box-shadow: 0 4px 18px rgba(37,78,108,.045);
+  }
+  .card + .card { margin-top: 18px; }
+  .section-title { color: #1c3b58; font-size: 18px; letter-spacing: -.25px; }
+  .section-desc { color: #718399; line-height: 1.65; }
+  .exam-card {
+    border: 1px solid #e4edf4; border-radius: 18px; padding: 18px;
+    box-shadow: 0 3px 12px rgba(35,80,115,.035);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .exam-card:hover { transform: translateY(-2px); border-color: #c7e1f4; box-shadow: 0 10px 24px rgba(35,105,155,.09); }
+  .exam-card.selected { border-color: #80b9e9; background: #f7fbff; }
+  .badge { padding: 5px 10px; font-size: 11px; letter-spacing: .01em; }
+  .badge-blue { background: #eaf4ff; color: #246fb8; }
+  .badge-teal { background: #e7f7f4; color: #16877e; }
+  .badge-green { background: #e8f7ef; color: #16845e; }
+  .badge-amber { background: #fff5e5; color: #a96a17; }
+  .btn { min-height: 40px; border-radius: 12px; padding: 10px 15px; font-weight: 650; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 13px rgba(34,91,139,.11); }
+  .btn-primary { background: linear-gradient(135deg,#3189d7,#246fc2); }
+  .btn-teal { background: linear-gradient(135deg,#20a99e,#12877e); }
+  .btn-soft { background: #eaf4ff; color: #236fb9; border-color: #d8eafa; }
+  .btn-outline { border-color: #d8e4ec; color: #38536d; }
+  .btn-sm { min-height: 34px; border-radius: 10px; padding: 7px 11px; }
+  .form-control {
+    min-height: 44px; border-radius: 12px; border-color: #d8e4ec;
+    color: #263e56; background: #fff; padding: 11px 13px;
+    box-shadow: inset 0 1px 2px rgba(25,65,95,.025);
+  }
+  textarea.form-control { min-height: 110px; }
+  .form-label { color: #38536d; font-size: 12.5px; letter-spacing: .01em; }
+  .tabs-bar { gap: 7px; border-bottom-color: #e8eff4; }
+  .tab-btn { border-radius: 11px; padding: 9px 13px; }
+  .tab-btn.active { background: #eaf5ff; color: #216fbb; border-color: #d3e9fa; }
+  .table-wrap { border-color: #e5edf3; border-radius: 14px; }
+  table { font-size: 13px; }
+  th { background: #f4f8fb; color: #536a80; font-size: 11.5px; letter-spacing: .035em; text-transform: uppercase; }
+  td { color: #425a70; }
+  tr:last-child td { border-bottom: 0; }
+  .stat-value { color: #246fb8; }
+  .stat-card { background: linear-gradient(160deg,#fff,#f9fcfe); }
+  .mode-option { border-radius: 15px; border-color: #e1ebf2; }
+  .mode-option.active { background: #edf7ff; border-color: #9cc9ec; }
+  .option-item { border-radius: 14px; border-color: #e1eaf1; padding: 14px; }
+  .option-item.selected { background: #edf6ff; border-color: #77b5e6; }
+  .timer-box { border-radius: 12px; background: #edf6ff; color: #216fb9; }
+  .progress-track { background: #e8f0f5; height: 9px; }
+  .progress-fill { background: linear-gradient(90deg,#398ed8,#20a99e); border-radius: 99px; }
+  .qcell, .palette-btn, .bubble { border-radius: 11px; }
+  .notice-box { border-radius: 14px; line-height: 1.6; }
+  .modal-backdrop { padding: 18px; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  .modal-panel { border-radius: 22px; border: 1px solid #e5edf3; box-shadow: 0 24px 70px rgba(20,55,85,.22); }
+  .toast-banner { border-radius: 14px; }
+  a { color: #2479c7; }
+  .admin-upload-zone, #admPanelJson { border-radius: 16px; }
+
+  .app-footer { border-top: 1px solid #e4edf3; background: rgba(255,255,255,.72); color: #8292a4; font-size: 11px; padding: 15px 0 calc(15px + env(safe-area-inset-bottom)); }
+  .app-footer .container { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  /* Tablet and Android phone layouts */
+  @media (max-width: 980px) {
+    .container { padding-left: 16px; padding-right: 16px; }
+    .topbar { position: sticky; }
+    .topbar-inner { gap: 9px; }
+    .stat-nav { order: 4; flex-basis: 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 2px; }
+    .stat-nav::-webkit-scrollbar, #levelNav::-webkit-scrollbar { display: none; }
+    .header-actions { margin-left: auto; }
+    main { padding-top: 18px; }
+    .sheet-layout, .exam-layout { grid-template-columns: minmax(0,1fr); }
+    .exam-side, .sheet-card { position: static; max-height: none; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 14px; }
+    .container { padding-left: 12px; padding-right: 12px; }
+    .topbar-inner { min-height: auto; padding-top: 9px; padding-bottom: 8px; }
+    .brand { gap: 8px; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 13px; font-size: 21px; }
+    .brand-title { font-size: 14px; }
+    .brand-sub { font-size: 10px; }
+    .header-actions { gap: 5px; }
+    .header-actions .student-chip { display: none; }
+    .header-actions > .btn { min-height: 35px; padding: 7px 9px; font-size: 11px; }
+    .role-switcher { order: 3; width: 100%; justify-content: stretch; }
+    .role-btn { flex: 1; min-height: 38px; padding: 7px 8px; font-size: 11.5px; }
+    .stat-nav { gap: 5px; margin-top: 3px; }
+    .nav-btn { min-height: 38px; padding: 8px 11px; font-size: 12px; }
+    .level-bar { overflow: hidden; }
+    #levelNav { overflow-x: auto; flex-wrap: nowrap; min-height: 42px; gap: 10px; }
+    .level-group { flex-shrink: 0; }
+    .level-name { font-size: 10px; }
+    .lv-chip { min-width: 34px; height: 32px; }
+    main { padding-top: 14px; padding-bottom: calc(34px + env(safe-area-inset-bottom)); }
+    .hero-box { padding: 22px 19px; border-radius: 20px; margin-bottom: 14px; }
+    .hero-box h1 { font-size: 22px; line-height: 1.3; }
+    .hero-box p { font-size: 12.5px; line-height: 1.65; }
+    .card, .stat-card { padding: 16px; border-radius: 17px; }
+    .section-title { font-size: 16px; }
+    .section-desc { font-size: 12.5px; }
+    .grid-4, .grid-3, .grid-2 { grid-template-columns: minmax(0,1fr); gap: 11px; }
+    .exam-card { padding: 15px; }
+    .mode-row { flex-direction: column; }
+    .mode-row .btn { width: 100%; min-height: 43px; }
+    .btn { min-height: 43px; }
+    .btn-sm { min-height: 38px; }
+    .form-control { min-height: 46px; font-size: 16px; }
+    select.form-control { font-size: 15px; }
+    .form-group { margin-bottom: 12px; }
+    .tabs-bar { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 8px; }
+    .tab-btn { flex-shrink: 0; min-height: 40px; font-size: 12px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { min-width: 640px; }
+    .exam-sticky-bar { top: 0; padding: 10px; }
+    .viewer-frame { height: 55vh; min-height: 300px; }
+    .qgrid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+    .palette-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+    .modal-backdrop { align-items: flex-end; padding: 10px; }
+    .modal-panel { width: 100%; max-width: none; max-height: 88vh; overflow-y: auto; border-radius: 22px 22px 14px 14px; padding: 19px; }
+    .bar-row { grid-template-columns: 82px minmax(0,1fr) 38px; gap: 7px; }
+    .toast-banner { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+
+
+  /* Focus layout: maximize space for exam content & answer sheet */
+  .focus-mode .hero-box { padding: 16px 22px; margin-bottom: 14px; border-radius: 18px; }
+  .focus-mode .hero-box h1 { font-size: clamp(19px, 2.2vw, 24px); margin: 4px 0; }
+  .focus-mode .hero-box p { font-size: 12.5px; line-height: 1.5; }
+  .sheet-layout { grid-template-columns: minmax(0, 1.45fr) minmax(310px, 360px); gap: 18px; }
+  .viewer-frame { height: calc(100vh - 210px); min-height: 540px; }
+  .sheet-list { max-height: calc(100vh - 340px); min-height: 260px; }
+  .exam-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; }
+  .sync-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--brand-secondary); background: #eef8f7; border: 1px solid #d2ece8; padding: 4px 10px; border-radius: 999px; }
+
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand" onclick="goHome()">
-        <div class="brand-logo">M</div>
+        <div class="brand-logo" aria-hidden="true">✦</div>
         <div>
           <div class="brand-title">MATH NGOCDIEM</div>
-          <div class="brand-sub">Kiểm tra, ôn luyện &amp; Trợ lý AI</div>
+          <div class="brand-sub">Nền tảng học tập thông minh</div>
         </div>
       </div>
 
@@ -349,8 +578,8 @@
 
       <div class="header-actions">
         <span id="studentBadge" class="student-chip">Học sinh</span>
-        <button class="btn btn-outline btn-sm" onclick="openStudentProfileModal()">Hồ sơ HS</button>
-        <button class="btn btn-soft btn-sm" onclick="syncExamsFromDrive(true)">🔄 Drive</button>
+        <button class="btn btn-outline btn-sm" onclick="openStudentProfileModal()">Hồ sơ</button>
+        <button class="btn btn-soft btn-sm" onclick="syncExamsFromDrive(true)">☁ Đồng bộ</button>
         <div class="role-switcher" role="tablist">
           <button id="roleStudentBtn" class="role-btn active" onclick="switchRole('student')">👨‍🎓 Học sinh</button>
           <button id="roleAdminBtn" class="role-btn admin" onclick="switchRole('admin')">🛡️ Quản trị viên</button>
@@ -424,6 +653,12 @@
   </div>
 
   <div id="toast" class="toast-banner"></div>
+  <footer class="app-footer" aria-label="Thông tin hệ thống">
+    <div class="container">
+      <span>© MATH NGOCDIEM</span><span>Học tập chủ động · Kiểm tra minh bạch · Tiến bộ mỗi ngày</span>
+    </div>
+  </footer>
+
 
   <script>
     // =========================================================================
@@ -824,6 +1059,7 @@
         });
 
         state.exams = merged;
+        state._lastSyncAt = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
         saveToStorage(STORAGE_KEYS.EXAMS, state.exams);
         if (!state.exams.some(e => e.exam_id === state.selectedExamId)) {
           state.selectedExamId = state.exams[0]?.exam_id || null;
@@ -899,28 +1135,56 @@
       }));
     }
     async function loadJsonFile(inp) {
-      const f = inp.files && inp.files[0]; if (!f) return;
-      let p; try { p = JSON.parse(await f.text()); } catch (e) { return showToast("File JSON không hợp lệ: " + e.message); }
-      const meta = p.exam_metadata || (Array.isArray(p) ? {} : p);
-      if (meta.title) document.getElementById("admExamTitle").value = meta.title;
-      const gr = String(meta.grade || "").replace(/\D/g, "");
-      if (gr >= 1 && gr <= 12) { document.getElementById("admExamGrade").value = gr; document.getElementById("admExamLevel").value = levelValue(gr); }
-      if (meta.duration_minutes) document.getElementById("admExamDuration").value = meta.duration_minutes;
-      const qs = Array.isArray(p) ? p : p.questions;
-      const sum = document.getElementById("admJsonSummary");
-      if (qs && qs.length) {
-        const mc = qs.filter(q => q.question_type !== "essay");
-        const noAns = mc.filter(q => !q.correct_answer).length;
-        document.getElementById("admExamJsonBody").value = JSON.stringify(p, null, 2);
-        sum.className = "notice-box " + (noAns ? "notice-warning" : "notice-success");
-        sum.innerHTML = `Đã đọc <strong>${qs.length}</strong> câu (${mc.length} trắc nghiệm, ${qs.length - mc.length} tự luận). ${noAns ? `⚠️ ${noAns} câu trắc nghiệm chưa có <code>correct_answer</code>.` : "✅ Đủ đáp án cho mọi câu trắc nghiệm."}`;
-      } else if (p.answer_key) {
-        const k = Array.isArray(p.answer_key) ? Object.fromEntries(p.answer_key.map((v, i) => [i + 1, String(v).toUpperCase()])) : (typeof p.answer_key === "string" ? parseQuickKey(p.answer_key) : p.answer_key);
-        state.adminKey = {}; Object.keys(k).forEach(i => { if ("ABCD".includes(String(k[i]).toUpperCase())) state.adminKey[Number(i)] = String(k[i]).toUpperCase(); });
-        state.adminNumQ = Number(meta.num_questions) || Math.max(...Object.keys(state.adminKey).map(Number));
-        state.adminMode = "file"; refreshAdminForm();
-        return showToast(`Đã nạp đáp án ${Object.keys(state.adminKey).length} câu. Hãy chọn file đề PDF/Word rồi bấm Tải lên.`);
-      } else { sum.className = "notice-box notice-danger"; sum.textContent = "JSON cần có mảng questions (kèm correct_answer) hoặc answer_key."; }
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      try {
+        const p = JSON.parse(await f.text());
+        const root = Array.isArray(p) ? { questions: p } : p;
+        const meta = root.exam_metadata || root.metadata || root.exam || root;
+        const qs = Array.isArray(root.questions) ? root.questions :
+                   (root.examJson && Array.isArray(root.examJson.questions) ? root.examJson.questions : []);
+        const sum = document.getElementById("admJsonSummary");
+        if (meta.title) document.getElementById("admExamTitle").value = meta.title;
+        const gr = String(meta.grade || "").replace(/\D/g, "");
+        if (gr >= 1 && gr <= 12) {
+          document.getElementById("admExamGrade").value = gr;
+          document.getElementById("admExamLevel").value = levelValue(gr);
+        }
+        if (meta.duration_minutes || meta.duration) {
+          document.getElementById("admExamDuration").value = meta.duration_minutes || meta.duration;
+        }
+        if (qs.length) {
+          document.getElementById("admExamJsonBody").value = JSON.stringify({ ...root, questions: qs }, null, 2);
+          state.adminMode = "json";
+          refreshAdminForm();
+          const mc = qs.filter(q => q.question_type !== "essay");
+          const noAns = mc.filter(q => !q.correct_answer).length;
+          sum.className = "notice-box " + (noAns ? "notice-warn" : "notice-success");
+          sum.textContent = `Đã đọc ${qs.length} câu (${mc.length} trắc nghiệm, ${qs.length - mc.length} tự luận). ` +
+            (noAns ? `${noAns} câu trắc nghiệm chưa có correct_answer.` : "Đã có đáp án cho các câu trắc nghiệm.");
+          showToast("Đã nạp JSON và tự chuyển sang chế độ JSON. Kiểm tra thông tin rồi bấm Tải lên.");
+          return;
+        }
+        if (root.answer_key) {
+          const k = Array.isArray(root.answer_key)
+            ? Object.fromEntries(root.answer_key.map((v, i) => [i + 1, String(v).toUpperCase()]))
+            : (typeof root.answer_key === "string" ? parseQuickKey(root.answer_key) : root.answer_key);
+          state.adminKey = {};
+          Object.keys(k || {}).forEach(i => {
+            const answer = String(k[i] || "").toUpperCase();
+            if (answer.length === 1 && "ABCD".includes(answer)) state.adminKey[Number(i)] = answer;
+          });
+          state.adminNumQ = Number(meta.num_questions) || Math.max(1, ...Object.keys(state.adminKey).map(Number));
+          state.adminMode = "file";
+          refreshAdminForm();
+          showToast(`Đã nạp ${Object.keys(state.adminKey).length} đáp án. Chọn file PDF/Word rồi tải lên.`);
+          return;
+        }
+        sum.className = "notice-box notice-danger";
+        sum.textContent = "JSON phải có mảng questions hoặc answer_key hợp lệ.";
+      } catch (e) {
+        showToast("Không đọc được file JSON: " + (e.message || e));
+      }
     }
 
     function fileToBase64(file) {
@@ -934,19 +1198,42 @@
 
     // Quản trị viên: Thêm đề thi mới (lưu đồng thời lên Google Drive & Web)
     async function handleAdminUploadExam() {
-      const title = document.getElementById("admExamTitle").value.trim();
-      const level = document.getElementById("admExamLevel").value;
-      const grade = document.getElementById("admExamGrade").value.trim() || "6";
-      const duration = Number(document.getElementById("admExamDuration").value) || 45;
+      const btn = document.getElementById("btnSubmitNewExam");
       const examFile = document.getElementById("admExamFile").files[0];
       const answerFile = document.getElementById("admAnswerFile").files[0];
-      const btn = document.getElementById("btnSubmitNewExam");
       const editId = state.adminEditId;
       const old = editId ? state.exams.find(e => e.exam_id === editId) : null;
-      if (!title) return showToast("Vui lòng nhập Tên đề thi.");
+      let parsed = null, questions = [], totalScore = 10, sheetOnly = false;
+      let title = document.getElementById("admExamTitle").value.trim();
+      let level = document.getElementById("admExamLevel").value;
+      let grade = document.getElementById("admExamGrade").value.trim() || "6";
+      let duration = Number(document.getElementById("admExamDuration").value) || 45;
 
-      let questions = [], totalScore = 10, sheetOnly = false;
-      if (state.adminMode === "file") {
+      if (state.adminMode === "json") {
+        const jsonText = document.getElementById("admExamJsonBody").value.trim();
+        if (!jsonText) return showToast("Hãy chọn file JSON hoặc dán nội dung JSON.");
+        try {
+          parsed = JSON.parse(jsonText);
+          if (Array.isArray(parsed)) parsed = { questions: parsed };
+          if (!parsed || typeof parsed !== "object") throw new Error("JSON phải là object hoặc mảng câu hỏi.");
+          const meta = parsed.exam_metadata || parsed.metadata || parsed.exam || parsed;
+          questions = Array.isArray(parsed.questions) ? parsed.questions :
+            (parsed.examJson && Array.isArray(parsed.examJson.questions) ? parsed.examJson.questions : []);
+          title = title || meta.title || "";
+          grade = String(meta.grade || grade).replace(/\D/g, "") || "6";
+          duration = Number(meta.duration_minutes || meta.duration || duration) || 45;
+          level = meta.level || levelValue(grade);
+          if (!title) return showToast("JSON chưa có tên đề. Hãy nhập Tên đề thi ở biểu mẫu.");
+          if (!questions.length) return showToast("JSON chưa có mảng questions hợp lệ.");
+          const bad = questions.findIndex(q => !q || typeof q !== "object" || !q.content);
+          if (bad >= 0) return showToast(`Câu hỏi thứ ${bad + 1} thiếu trường content.`);
+          totalScore = Number(meta.total_score) ||
+            Number(questions.reduce((s, q) => s + (Number(q.score) || 0), 0).toFixed(2)) || 10;
+        } catch (e) {
+          return showToast("Dữ liệu JSON không hợp lệ: " + (e.message || e));
+        }
+      } else {
+        if (!title) return showToast("Vui lòng nhập Tên đề thi.");
         if (!state.gasUrl) return showToast("Nạp đề PDF/Word cần URL Google Apps Script (tab Cài đặt).");
         if (!examFile && !(old && old.examFileUrl)) return showToast("Vui lòng chọn tệp đề PDF/Word.");
         const n = state.adminNumQ, missing = [];
@@ -955,53 +1242,64 @@
         totalScore = Number(document.getElementById("admTotalScore").value) || 10;
         questions = buildSheetQuestions(n, state.adminKey, Number((totalScore / n).toFixed(4)));
         sheetOnly = true;
-      } else {
-        const jsonText = document.getElementById("admExamJsonBody").value.trim();
-        if (!jsonText) return showToast("Hãy chọn file JSON hoặc dán nội dung JSON.");
-        try {
-          const parsed = JSON.parse(jsonText);
-          questions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
-        } catch (e) { return showToast("Dữ liệu JSON không hợp lệ: " + e.message); }
-        if (!questions.length) return showToast("JSON chưa có câu hỏi nào.");
-        totalScore = Number(questions.reduce((s, q) => s + (Number(q.score) || 0), 0).toFixed(2)) || 10;
       }
+
+      const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+      for (const f of [examFile, answerFile]) {
+        if (!f) continue;
+        if (f.size > MAX_UPLOAD_BYTES) return showToast(`Tệp "${f.name}" vượt quá 20 MB. Hãy nén hoặc chia nhỏ tệp rồi tải lại.`);
+        const ext = f.name.toLowerCase().split(".").pop();
+        if (!["pdf", "doc", "docx"].includes(ext)) return showToast(`Định dạng tệp không được hỗ trợ: ${f.name}`);
+      }
+      if (!state.gasUrl) return showToast("Chưa cấu hình URL Google Apps Script (tab Cài đặt).");
 
       btn.disabled = true;
       btn.textContent = "Đang tải lên Drive & Lưu đề...";
       try {
-        const enc = async f => f ? { b: await fileToBase64(f), n: f.name, t: f.type || "application/pdf" } : { b: "", n: "", t: "" };
+        const enc = async f => f ? {
+          b: await fileToBase64(f), n: f.name,
+          t: f.type || (f.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream"),
+          size: f.size
+        } : { b: "", n: "", t: "", size: 0 };
         const ef = await enc(examFile), af = await enc(answerFile);
-        const examId = editId || ("DE_" + Date.now());
+        const examId = editId || parsed?.exam_metadata?.exam_id || ("DE_" + Date.now());
         const examObject = {
-          exam_id: examId, title, organization: state.adminSession.adminName || "MATH NGOCDIEM", subject: "Toán học",
-          level, grade, duration_minutes: duration, shuffle_questions: false, shuffle_options: true, total_score: totalScore,
+          exam_id: examId, title, organization: state.adminSession.adminName || "MATH NGOCDIEM",
+          subject: "Toán học", level, grade, duration_minutes: duration,
+          shuffle_questions: false, shuffle_options: true, total_score: totalScore,
           description: `Đề ${level} - Lớp ${grade} (${questions.length} câu).`,
           questions, sheet_only: sheetOnly, numQuestions: questions.length,
-          examFileUrl: old?.examFileUrl || "", examFileName: ef.n || old?.examFileName || "",
-          answerFileUrl: old?.answerFileUrl || "", answerFileName: af.n || old?.answerFileName || "",
-          source: state.gasUrl ? "drive" : "local"
+          examFileUrl: old?.examFileUrl || "", examFileName: old?.examFileName || "",
+          answerFileUrl: old?.answerFileUrl || "", answerFileName: old?.answerFileName || "",
+          source: "drive"
         };
-        if (state.gasUrl) {
-          const result = await gasPost({
-            action: "uploadExam", pin: state.adminSession.pin, exam_id: examId, title, level, grade,
-            duration_minutes: duration, total_score: totalScore, questions, examPayload: examObject,
-            examFileUrl: examObject.examFileUrl, answerFileUrl: examObject.answerFileUrl,
-            examFileName: ef.n, examMimeType: ef.t, examBase64: ef.b,
-            answerFileName: af.n, answerMimeType: af.t, answerBase64: af.b
-          });
-          if (result.status !== "success") throw new Error(result.message || "Lỗi lưu lên Google Drive");
-          Object.assign(examObject, result.data);
-        }
+        if (parsed && parsed.exam_metadata) Object.assign(examObject, parsed.exam_metadata, {
+          exam_id: examId, title, level, grade, duration_minutes: duration, total_score: totalScore, questions
+        });
+        const result = await gasPost({
+          action: "uploadExam", pin: state.adminSession.pin, exam_id: examId,
+          title, level, grade, duration_minutes: duration, total_score: totalScore,
+          questions, examPayload: examObject,
+          examFileUrl: examObject.examFileUrl, answerFileUrl: examObject.answerFileUrl,
+          examFileName: ef.n || examObject.examFileName, examMimeType: ef.t,
+          examBase64: ef.b, examSize: ef.size,
+          answerFileName: af.n || examObject.answerFileName, answerMimeType: af.t,
+          answerBase64: af.b, answerSize: af.size
+        });
+        if (!result || result.status !== "success") throw new Error(result?.message || "Lỗi lưu lên Google Drive");
+        Object.assign(examObject, result.data || {});
         state.exams = state.exams.filter(e => e.exam_id !== examId);
         state.exams.unshift(examObject);
         state.selectedExamId = examObject.exam_id;
         state.adminEditId = null; state.adminKey = {};
         saveToStorage(STORAGE_KEYS.EXAMS, state.exams);
         renderApp();
-        showToast(`✅ Đã nạp đề vào thư mục ${levelOfGrade(gradeKey(examObject))} / Lớp ${grade} trên Drive và web.`);
+        showToast(`Đã nạp đề vào thư mục ${levelOfGrade(gradeKey(examObject))} / Lớp ${grade} trên Drive và web.`);
       } catch (err) {
-        showToast("❌ Lỗi khi thêm đề: " + err.message);
-        btn.disabled = false; btn.textContent = "📤 Tải lên Drive & Thêm vào Web";
+        showToast("Lỗi khi thêm đề: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📤 Tải lên Drive & Thêm vào Web";
       }
     }
 
@@ -1592,9 +1890,12 @@
 
       return `
         <div class="hero-box">
-          <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">KHU VỰC HỌC SINH</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">KHU VỰC HỌC SINH · ĐỌC ĐỀ &amp; LÀM BÀI</span>
+            <span class="badge" style="background:rgba(255,255,255,0.16); color:#fff;">${state.gasUrl ? `☁ Drive${state._lastSyncAt ? " · " + state._lastSyncAt : ""}` : "💻 Chế độ cục bộ"}</span>
+          </div>
           <h1>Xin chào ${escapeHtml(state.studentProfile.name)}!</h1>
-          <p>Chọn đề kiểm tra do giáo viên đăng tải, luyện tập có lời giải chi tiết hoặc thi thử tính giờ và nhận phân tích bài làm từ trợ lý Gemini AI.</p>
+          <p>Chọn đề phù hợp với khối lớp để mở vùng đọc đề và phiếu trả lời trực quan, luyện tập có đáp án hoặc thi thử tính giờ.</p>
         </div>
 
         <div class="card">
